@@ -1,0 +1,818 @@
+<!doctype html>
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Audit Center | AuditSystem</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "secondary-fixed-dim": "#b7c8e1",
+              "surface-container-highest": "#e0e3e5",
+              "on-surface-variant": "#444653",
+              "inverse-surface": "#2d3133",
+              "primary-fixed-dim": "#b8c4ff",
+              "surface-container-lowest": "#ffffff",
+              "primary-container": "#1e40af",
+              "primary-fixed": "#dde1ff",
+              secondary: "#505f76",
+              "on-secondary-fixed-variant": "#38485d",
+              "surface-container-high": "#e6e8ea",
+              "tertiary-fixed": "#d8e2ff",
+              "inverse-primary": "#b8c4ff",
+              "on-primary-fixed": "#001453",
+              "inverse-on-surface": "#eff1f3",
+              "surface-bright": "#f7f9fb",
+              "on-tertiary": "#ffffff",
+              "surface-container": "#eceef0",
+              "on-surface": "#191c1e",
+              "tertiary-fixed-dim": "#adc6ff",
+              "on-primary-fixed-variant": "#173bab",
+              "on-primary-container": "#a8b8ff",
+              "surface-variant": "#e0e3e5",
+              "secondary-fixed": "#d3e4fe",
+              "surface-container-low": "#f2f4f6",
+              surface: "#f7f9fb",
+              "surface-tint": "#3755c3",
+              "on-background": "#191c1e",
+              "on-secondary-container": "#54647a",
+              primary: "#00288e",
+              "on-tertiary-fixed": "#001a42",
+              "on-secondary": "#ffffff",
+              "on-primary": "#ffffff",
+              error: "#ba1a1a",
+              outline: "#757684",
+              background: "#f7f9fb",
+              "surface-dim": "#d8dadc",
+              "on-secondary-fixed": "#0b1c30",
+              "tertiary-container": "#00489e",
+              "on-error": "#ffffff",
+              "outline-variant": "#c4c5d5",
+              "on-tertiary-container": "#9cbbff",
+              "on-tertiary-fixed-variant": "#004395",
+              "secondary-container": "#d0e1fb",
+              "on-error-container": "#93000a",
+              "error-container": "#ffdad6",
+              tertiary: "#003272",
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+            spacing: {
+              gutter: "24px",
+              "stack-lg": "24px",
+              "margin-desktop": "32px",
+              "container-max": "1440px",
+              "margin-mobile": "16px",
+              "stack-sm": "8px",
+              "stack-md": "16px",
+              unit: "4px",
+            },
+            fontFamily: {
+              "body-lg": ["Inter"],
+              "data-tabular": ["Inter"],
+              "body-md": ["Inter"],
+              "body-sm": ["Inter"],
+              h2: ["Inter"],
+              h1: ["Inter"],
+              "label-caps": ["Inter"],
+              "h1-mobile": ["Inter"],
+            },
+            fontSize: {
+              "body-lg": [
+                "18px",
+                {
+                  lineHeight: "28px",
+                  fontWeight: "400",
+                },
+              ],
+              "data-tabular": [
+                "14px",
+                {
+                  lineHeight: "20px",
+                  fontWeight: "500",
+                },
+              ],
+              "body-md": [
+                "16px",
+                {
+                  lineHeight: "24px",
+                  fontWeight: "400",
+                },
+              ],
+              "body-sm": [
+                "14px",
+                {
+                  lineHeight: "20px",
+                  fontWeight: "400",
+                },
+              ],
+              h2: [
+                "24px",
+                {
+                  lineHeight: "32px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+              h1: [
+                "32px",
+                {
+                  lineHeight: "40px",
+                  letterSpacing: "-0.02em",
+                  fontWeight: "700",
+                },
+              ],
+              "label-caps": [
+                "12px",
+                {
+                  lineHeight: "16px",
+                  letterSpacing: "0.05em",
+                  fontWeight: "600",
+                },
+              ],
+              "h1-mobile": [
+                "24px",
+                {
+                  lineHeight: "32px",
+                  fontWeight: "700",
+                },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      /* Toggle Styles */
+      .dropdown-content {
+        display: none;
+      }
+      .dropdown-content.show {
+        display: block;
+      }
+      .rotate-180 {
+        transform: rotate(180deg);
+      }
+    </style>
+  </head>
+  <body class="bg-surface text-on-surface flex min-h-screen">
+    <!-- SideNavBar -->
+    <nav
+      class="fixed h-full w-64 left-0 top-0 bg-surface-container-low shadow-sm flex flex-col h-screen py-gutter px-stack-md z-40"
+    >
+      <div class="mb-gutter flex items-center gap-stack-sm">
+        <img
+          alt="AuditSystem Logo"
+          class="w-10 h-10 object-contain shrink-0"
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhVyGMUtDallU2y510Xv-UTRCec9HRlKLIaVFfVC-rdQpBxtheRW5WtJgHuoMVU6ZLk2uPOV97suvVv9pJmsG53cMbMAeQ44yGswNm0v1O8O0CRz2ak1zgI7akt_8yIGHyMsQTIEFTNQDE_GxfRWxaxEH0_fccKNqRcM72BqAd6JHfBihGibEVWyLXsNzSrvANHSg2TSTZ10pd1a_6ZZIGwQlFZNUNCm7lpj6ObJ7RfMkeheUkmmWcm5WG25PRbWg7zuMQF9hCGfrv"
+        />
+        <div>
+          <h1 class="font-h2 text-h2 text-primary font-bold">AuditSystem</h1>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">
+            Enterprise Compliance
+          </p>
+        </div>
+      </div>
+      <ul class="flex-1 space-y-unit overflow-y-auto">
+        <li>
+          <a
+            class="flex items-center gap-stack-sm px-stack-sm py-stack-sm rounded hover:bg-secondary-container transition-colors text-secondary"
+            href="#"
+          >
+            <span class="material-symbols-outlined" data-icon="dashboard"
+              >dashboard</span
+            >
+            <span class="font-body-md text-body-md">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <button
+            class="w-full flex items-center justify-between px-stack-sm py-stack-sm rounded hover:bg-secondary-container transition-colors text-secondary group"
+            onclick="toggleDropdown('masterDataDropdown', this)"
+          >
+            <div class="flex items-center gap-stack-sm">
+              <span class="material-symbols-outlined" data-icon="database"
+                >database</span
+              >
+              <span class="font-body-md text-body-md">Master Data</span>
+            </div>
+            <span
+              class="material-symbols-outlined text-[20px] transition-transform duration-200"
+              data-icon="expand_more"
+              >expand_more</span
+            >
+          </button>
+          <ul
+            class="dropdown-content pl-9 mt-1 space-y-1"
+            id="masterDataDropdown"
+          >
+            <li>
+              <a
+                class="block py-1 text-body-sm text-on-surface-variant hover:text-primary transition-colors"
+                href="#"
+                >Master Items</a
+              >
+            </li>
+            <li>
+              <a
+                class="block py-1 text-body-sm text-on-surface-variant hover:text-primary transition-colors"
+                href="#"
+                >Item Category</a
+              >
+            </li>
+            <li>
+              <a
+                class="block py-1 text-body-sm text-on-surface-variant hover:text-primary transition-colors"
+                href="#"
+                >Item Class</a
+              >
+            </li>
+            <li>
+              <a
+                class="block py-1 text-body-sm text-on-surface-variant hover:text-primary transition-colors"
+                href="#"
+                >Outlets</a
+              >
+            </li>
+            <li>
+              <a
+                class="block py-1 text-body-sm text-on-surface-variant hover:text-primary transition-colors"
+                href="#"
+                >Unit of Measure</a
+              >
+            </li>
+          </ul>
+        </li>
+        <li>
+          <button
+            class="w-full flex items-center justify-between px-stack-sm py-stack-sm rounded hover:bg-secondary-container transition-colors text-secondary group"
+            onclick="toggleDropdown('transactionDropdown', this)"
+          >
+            <div class="flex items-center gap-stack-sm">
+              <span class="material-symbols-outlined" data-icon="swap_horiz"
+                >swap_horiz</span
+              >
+              <span class="font-body-md text-body-md">Transaction</span>
+            </div>
+            <span
+              class="material-symbols-outlined text-[20px] transition-transform duration-200"
+              data-icon="expand_more"
+              >expand_more</span
+            >
+          </button>
+          <ul
+            class="dropdown-content pl-9 mt-1 space-y-1"
+            id="transactionDropdown"
+          >
+            <li>
+              <a
+                class="block py-1 text-body-sm text-on-surface-variant hover:text-primary transition-colors"
+                href="#"
+                >Records</a
+              >
+            </li>
+            <li>
+              <a
+                class="block py-1 text-body-sm text-on-surface-variant hover:text-primary transition-colors"
+                href="#"
+                >Pending Approvals</a
+              >
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a
+            class="flex items-center gap-stack-sm px-stack-sm py-stack-sm rounded hover:bg-secondary-container transition-colors text-secondary"
+            href="#"
+          >
+            <span class="material-symbols-outlined" data-icon="sync_alt"
+              >sync_alt</span
+            >
+            <span class="font-body-md text-body-md">Movement</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class="flex items-center gap-stack-sm px-stack-sm py-stack-sm rounded hover:bg-secondary-container transition-colors text-secondary"
+            href="#"
+          >
+            <span class="material-symbols-outlined" data-icon="inventory_2"
+              >inventory_2</span
+            >
+            <span class="font-body-md text-body-md">Stock on Hand</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class="flex items-center gap-stack-sm px-stack-sm py-stack-sm rounded hover:bg-secondary-container transition-colors text-primary font-bold border-r-4 border-primary bg-surface opacity-80"
+            href="#"
+          >
+            <span
+              class="material-symbols-outlined"
+              data-icon="fact_check"
+              data-weight="fill"
+              style="font-variation-settings: &quot;FILL&quot; 1"
+              >fact_check</span
+            >
+            <span class="font-body-md text-body-md">Audit</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class="flex items-center gap-stack-sm px-stack-sm py-stack-sm rounded hover:bg-secondary-container transition-colors text-secondary"
+            href="#"
+          >
+            <span class="material-symbols-outlined" data-icon="account_balance"
+              >account_balance</span
+            >
+            <span class="font-body-md text-body-md">End Balance</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class="flex items-center gap-stack-sm px-stack-sm py-stack-sm rounded hover:bg-secondary-container transition-colors text-secondary"
+            href="#"
+          >
+            <span class="material-symbols-outlined" data-icon="assessment"
+              >assessment</span
+            >
+            <span class="font-body-md text-body-md">Reports</span>
+          </a>
+        </li>
+      </ul>
+      <div class="mt-auto pt-gutter border-t border-outline-variant">
+        <ul class="space-y-unit">
+          <li>
+            <a
+              class="flex items-center gap-stack-sm px-stack-sm py-stack-sm rounded hover:bg-secondary-container transition-colors text-secondary"
+              href="#"
+            >
+              <span class="material-symbols-outlined" data-icon="settings"
+                >settings</span
+              >
+              <span class="font-body-md text-body-md">Settings</span>
+            </a>
+          </li>
+          <li>
+            <a
+              class="flex items-center gap-stack-sm px-stack-sm py-stack-sm rounded hover:bg-secondary-container transition-colors text-secondary"
+              href="#"
+            >
+              <span class="material-symbols-outlined" data-icon="help"
+                >help</span
+              >
+              <span class="font-body-md text-body-md">Support</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+    <!-- TopNavBar -->
+    <header
+      class="fixed top-0 right-0 w-[calc(100%-16rem)] z-50 bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-margin-desktop h-16 shadow-none"
+    >
+      <div class="flex items-center flex-1 max-w-md">
+        <div class="relative w-full">
+          <span
+            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant"
+            data-icon="search"
+            >search</span
+          >
+          <input
+            class="w-full pl-10 pr-4 py-2 bg-surface-container-low border border-outline-variant rounded-full font-body-sm text-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
+            placeholder="Search audits, entities..."
+            type="text"
+          />
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-stack-lg mx-gutter">
+        <a
+          class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-all"
+          href="#"
+          >Dashboard</a
+        >
+        <a
+          class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-all"
+          href="#"
+          >Reports</a
+        >
+      </nav>
+      <div class="flex items-center gap-stack-md">
+        <button
+          class="text-on-surface-variant hover:text-primary transition-colors"
+        >
+          <span class="material-symbols-outlined" data-icon="notifications"
+            >notifications</span
+          >
+        </button>
+        <button
+          class="text-on-surface-variant hover:text-primary transition-colors"
+        >
+          <span class="material-symbols-outlined" data-icon="settings"
+            >settings</span
+          >
+        </button>
+        <div
+          class="w-8 h-8 rounded-full bg-surface-variant border border-outline-variant overflow-hidden cursor-pointer"
+        >
+          <img
+            alt="User Profile Avatar"
+            class="w-full h-full object-cover"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCAqgdvUuHjj8iBnamb8uabDiylO0BlWfw9ZsXpSXK9Ykqqvczi5pni7u0I7oGFmw_IdVcmV7XvKYk18RbbHOd7UOkOkwpyQmv7UeuYRe_xk2AbdvhYhYSOPPTnWF0ntbeeeNLtnbQz4YpzIsa1BaoTMEoJhwbsZLTehTLaE1caKTKbTVva7I91lCewYDCDa84czvvKWlGVD_Q1gwKvpDEPf9SAb9o6CExf98d1ce-ibis8jhdOtTOJ1A"
+          />
+        </div>
+      </div>
+    </header>
+    <!-- Main Content Area -->
+    <main
+      class="ml-64 mt-16 flex-1 p-margin-desktop bg-background min-h-screen"
+    >
+      <!-- Header Section -->
+      <div class="flex justify-between items-center mb-stack-lg">
+        <div>
+          <h2 class="font-h1 text-h1 text-on-surface">Audit Center</h2>
+          <p class="font-body-md text-body-md text-on-surface-variant mt-unit">
+            Manage and track compliance schedules.
+          </p>
+        </div>
+        <button
+          class="bg-primary text-on-primary font-data-tabular text-data-tabular px-4 py-2 rounded-lg flex items-center gap-unit hover:bg-primary-container transition-colors shadow-sm"
+        >
+          <span class="material-symbols-outlined text-[18px]" data-icon="add"
+            >add</span
+          >
+          New Audit
+        </button>
+      </div>
+      <!-- Filters & Controls -->
+      <div
+        class="bg-surface-container-lowest p-stack-md rounded-lg border border-outline-variant mb-stack-lg flex gap-stack-md items-center shadow-[0_4px_4px_rgba(0,40,142,0.04)]"
+      >
+        <div class="flex-1 max-w-xs">
+          <label
+            class="block font-label-caps text-label-caps text-on-surface-variant mb-1"
+            >Date Range</label
+          >
+          <div class="relative">
+            <span
+              class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]"
+              data-icon="calendar_today"
+              >calendar_today</span
+            >
+            <select
+              class="w-full pl-9 pr-4 py-2 bg-surface border border-outline-variant rounded font-body-sm text-body-sm focus:border-primary focus:ring-1 focus:ring-primary appearance-none"
+            >
+              <option>Last 30 Days</option>
+              <option>This Quarter</option>
+              <option>This Year</option>
+              <option>Custom Range</option>
+            </select>
+            <span
+              class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none"
+              data-icon="arrow_drop_down"
+              >arrow_drop_down</span
+            >
+          </div>
+        </div>
+        <div class="flex-1 max-w-xs">
+          <label
+            class="block font-label-caps text-label-caps text-on-surface-variant mb-1"
+            >Status</label
+          >
+          <div class="relative">
+            <select
+              class="w-full px-4 py-2 bg-surface border border-outline-variant rounded font-body-sm text-body-sm focus:border-primary focus:ring-1 focus:ring-primary appearance-none"
+            >
+              <option>All Statuses</option>
+              <option>In Progress</option>
+              <option>Completed</option>
+              <option>Flagged</option>
+            </select>
+            <span
+              class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none"
+              data-icon="arrow_drop_down"
+              >arrow_drop_down</span
+            >
+          </div>
+        </div>
+        <div class="flex-1 flex justify-end items-end h-full mt-6">
+          <button
+            class="bg-surface-variant text-on-surface font-data-tabular text-data-tabular px-4 py-2 rounded flex items-center gap-unit hover:bg-surface-dim transition-colors border border-outline-variant"
+          >
+            <span
+              class="material-symbols-outlined text-[18px]"
+              data-icon="filter_list"
+              >filter_list</span
+            >
+            More Filters
+          </button>
+        </div>
+      </div>
+      <!-- Data Table -->
+      <div
+        class="bg-surface-container-lowest rounded-lg border border-outline-variant overflow-hidden shadow-[0_4px_4px_rgba(0,40,142,0.04)]"
+      >
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface border-b border-outline-variant">
+                <th
+                  class="p-stack-md font-label-caps text-label-caps text-on-surface-variant font-semibold"
+                >
+                  Audit ID
+                </th>
+                <th
+                  class="p-stack-md font-label-caps text-label-caps text-on-surface-variant font-semibold"
+                >
+                  Date Scheduled
+                </th>
+                <th
+                  class="p-stack-md font-label-caps text-label-caps text-on-surface-variant font-semibold"
+                >
+                  Entity
+                </th>
+                <th
+                  class="p-stack-md font-label-caps text-label-caps text-on-surface-variant font-semibold"
+                >
+                  Status
+                </th>
+                <th
+                  class="p-stack-md font-label-caps text-label-caps text-on-surface-variant font-semibold text-right"
+                >
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody class="font-data-tabular text-data-tabular text-on-surface">
+              <!-- Row 1 -->
+              <tr
+                class="border-b border-outline-variant hover:bg-surface-bright transition-colors"
+              >
+                <td class="p-stack-md font-medium text-primary">
+                  AUD-2023-1042
+                </td>
+                <td class="p-stack-md text-on-surface-variant">Oct 24, 2023</td>
+                <td class="p-stack-md">Northwest Regional Hub</td>
+                <td class="p-stack-md">
+                  <span
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#fff8e1] text-[#f57f17] border border-[#ffe082]"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[14px]"
+                      data-icon="pending"
+                      >pending</span
+                    >
+                    In Progress
+                  </span>
+                </td>
+                <td class="p-stack-md text-right">
+                  <button
+                    class="text-secondary hover:text-primary p-1 transition-colors"
+                    title="View Details"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[20px]"
+                      data-icon="visibility"
+                      >visibility</span
+                    >
+                  </button>
+                  <button
+                    class="text-secondary hover:text-primary p-1 transition-colors"
+                    title="Edit"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[20px]"
+                      data-icon="edit"
+                      >edit</span
+                    >
+                  </button>
+                </td>
+              </tr>
+              <!-- Row 2 -->
+              <tr
+                class="border-b border-outline-variant hover:bg-surface-bright transition-colors"
+              >
+                <td class="p-stack-md font-medium text-primary">
+                  AUD-2023-1041
+                </td>
+                <td class="p-stack-md text-on-surface-variant">Oct 18, 2023</td>
+                <td class="p-stack-md">Global Logistics Corp</td>
+                <td class="p-stack-md">
+                  <span
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded bg-secondary-container text-on-secondary-container border border-tertiary-fixed-dim"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[14px]"
+                      data-icon="check_circle"
+                      >check_circle</span
+                    >
+                    Completed
+                  </span>
+                </td>
+                <td class="p-stack-md text-right">
+                  <button
+                    class="text-secondary hover:text-primary p-1 transition-colors"
+                    title="View Details"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[20px]"
+                      data-icon="visibility"
+                      >visibility</span
+                    >
+                  </button>
+                  <button
+                    class="text-secondary hover:text-primary p-1 transition-colors"
+                    title="Download Report"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[20px]"
+                      data-icon="download"
+                      >download</span
+                    >
+                  </button>
+                </td>
+              </tr>
+              <!-- Row 3 -->
+              <tr
+                class="border-b border-outline-variant hover:bg-surface-bright transition-colors"
+              >
+                <td class="p-stack-md font-medium text-primary">
+                  AUD-2023-1039
+                </td>
+                <td class="p-stack-md text-on-surface-variant">Oct 12, 2023</td>
+                <td class="p-stack-md">Apex Manufacturing Facility</td>
+                <td class="p-stack-md">
+                  <span
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded bg-error-container text-on-error-container border border-[#ffb4ab]"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[14px]"
+                      data-icon="flag"
+                      >flag</span
+                    >
+                    Flagged
+                  </span>
+                </td>
+                <td class="p-stack-md text-right">
+                  <button
+                    class="text-secondary hover:text-primary p-1 transition-colors"
+                    title="View Details"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[20px]"
+                      data-icon="visibility"
+                      >visibility</span
+                    >
+                  </button>
+                  <button
+                    class="text-secondary hover:text-primary p-1 transition-colors"
+                    title="Edit"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[20px]"
+                      data-icon="edit"
+                      >edit</span
+                    >
+                  </button>
+                </td>
+              </tr>
+              <!-- Row 4 -->
+              <tr class="hover:bg-surface-bright transition-colors">
+                <td class="p-stack-md font-medium text-primary">
+                  AUD-2023-1038
+                </td>
+                <td class="p-stack-md text-on-surface-variant">Oct 05, 2023</td>
+                <td class="p-stack-md">Eastern Distribution Center</td>
+                <td class="p-stack-md">
+                  <span
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded bg-secondary-container text-on-secondary-container border border-tertiary-fixed-dim"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[14px]"
+                      data-icon="check_circle"
+                      >check_circle</span
+                    >
+                    Completed
+                  </span>
+                </td>
+                <td class="p-stack-md text-right">
+                  <button
+                    class="text-secondary hover:text-primary p-1 transition-colors"
+                    title="View Details"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[20px]"
+                      data-icon="visibility"
+                      >visibility</span
+                    >
+                  </button>
+                  <button
+                    class="text-secondary hover:text-primary p-1 transition-colors"
+                    title="Download Report"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[20px]"
+                      data-icon="download"
+                      >download</span
+                    >
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- Pagination -->
+        <div
+          class="px-stack-md py-3 border-t border-outline-variant bg-surface flex items-center justify-between"
+        >
+          <span class="font-body-sm text-body-sm text-on-surface-variant"
+            >Showing 1 to 4 of 24 entries</span
+          >
+          <div class="flex items-center gap-2">
+            <button
+              class="p-1 rounded border border-outline-variant text-on-surface-variant hover:bg-surface-variant disabled:opacity-50"
+              disabled=""
+            >
+              <span
+                class="material-symbols-outlined text-[20px]"
+                data-icon="chevron_left"
+                >chevron_left</span
+              >
+            </button>
+            <button
+              class="w-8 h-8 rounded bg-primary text-on-primary font-data-tabular text-data-tabular flex items-center justify-center"
+            >
+              1
+            </button>
+            <button
+              class="w-8 h-8 rounded border border-outline-variant text-on-surface-variant hover:bg-surface-variant font-data-tabular text-data-tabular flex items-center justify-center"
+            >
+              2
+            </button>
+            <button
+              class="w-8 h-8 rounded border border-outline-variant text-on-surface-variant hover:bg-surface-variant font-data-tabular text-data-tabular flex items-center justify-center"
+            >
+              3
+            </button>
+            <span class="text-on-surface-variant">...</span>
+            <button
+              class="p-1 rounded border border-outline-variant text-on-surface-variant hover:bg-surface-variant"
+            >
+              <span
+                class="material-symbols-outlined text-[20px]"
+                data-icon="chevron_right"
+                >chevron_right</span
+              >
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script>
+      function toggleDropdown(id, button) {
+        const content = document.getElementById(id);
+        const icon = button.querySelector('[data-icon="expand_more"]');
+
+        // Close other dropdowns
+        const allDropdowns = document.querySelectorAll(".dropdown-content");
+        allDropdowns.forEach((dropdown) => {
+          if (dropdown.id !== id) {
+            dropdown.classList.remove("show");
+            const btn = dropdown.previousElementSibling;
+            if (btn && btn.querySelector('[data-icon="expand_more"]')) {
+              btn
+                .querySelector('[data-icon="expand_more"]')
+                .classList.remove("rotate-180");
+            }
+          }
+        });
+
+        // Toggle current dropdown
+        const isShown = content.classList.toggle("show");
+        if (icon) {
+          icon.classList.toggle("rotate-180", isShown);
+        }
+      }
+    </script>
+  </body>
+</html>
