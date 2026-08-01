@@ -130,7 +130,7 @@ ob_start();
     <!-- Main Content Wrapper -->
     <div class="flex-1 flex flex-col md:ml-64 relative h-screen">
         <!-- TopNavBar -->
-        <header class="fixed top-0 right-0 w-full md:w-[calc(100%-16rem)] z-50 bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-margin-desktop h-16 shadow-sm">
+        <header class="fixed top-0 right-0 w-full md:w-[calc(100%-16rem)] z-50 bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-margin-desktop h-16 shadow-sm z-100">
             <div class="flex items-center gap-gutter">
                 <h2 class="font-h2 text-h2 text-primary font-bold md:hidden">AuditSystem</h2>
                 <div class="relative hidden sm:block">

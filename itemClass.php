@@ -58,43 +58,7 @@ if (isset($_POST['deleteClass'])) {
 ?>
 
 <main class="flex-1 flex flex-col overflow-hidden">
-    <!-- TopNavBar -->
-    <header
-        class="bg-surface-container-lowest dark:bg-surface-dim w-full h-16 flex justify-between items-center px-margin-desktop sticky top-0 z-50 shadow-sm dark:shadow-none">
-        <div class="flex items-center gap-stack-md">
-            <button class="md:hidden text-primary">
-                <span class="material-symbols-outlined">menu</span>
-            </button>
-            <nav
-                class="flex items-center text-on-surface-variant text-body-sm gap-2">
-                <span class="hover:text-primary cursor-pointer transition-colors">Master Administration</span>
-                <span class="material-symbols-outlined text-sm">chevron_right</span>
-                <span class="text-primary font-bold">Item Class</span>
-            </nav>
-        </div>
-        <div class="flex items-center gap-gutter">
-            <div class="relative hidden lg:block">
-                <span
-                    class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-body-md">search</span>
-                <input
-                    class="pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-full text-body-sm w-64 focus:ring-2 focus:ring-primary transition-all"
-                    placeholder="Quick search..."
-                    type="text" />
-            </div>
-            <div class="flex items-center gap-stack-md">
-                <button
-                    class="text-on-surface-variant hover:bg-surface-container-low p-2 rounded-full transition-all">
-                    <span
-                        class="material-symbols-outlined"
-                        data-icon="notifications">notifications</span>
-                </button>
-                <button
-                    class="text-on-surface-variant hover:bg-surface-container-low p-2 rounded-full transition-all">
-                    <span class="material-symbols-outlined" data-icon="settings">settings</span>
-                </button>
-            </div>
-        </div>
-    </header>
+
     <!-- Scrollable Content Canvas -->
     <section
         class="flex-1 overflow-y-auto p-margin-desktop bg-surface space-y-gutter">
