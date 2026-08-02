@@ -1,3 +1,16 @@
+<?php
+include 'connection.php';
+$getItemClass = mysqli_query($conn, "SELECT itemclass_id, itemclass_name FROM item_class");
+$getUom = mysqli_query($conn, "SELECT uom_id, uom_name FROM uom");
+$getPurchaseUom = mysqli_query($conn, "SELECT uom_id, uom_name FROM uom");
+$getItemCategory = mysqli_query($conn, "SELECT item_category_id, item_category_name FROM item_category");
+$getOutletName = mysqli_query($conn, "SELECT outlet_id, outlet_name FROM outlet");
+$getMasterItem = mysqli_query($conn, "Call GetMasterItemDetails()");
+
+
+?>
+
+
 <main class="flex-1 flex flex-col overflow-hidden">
 
     <!-- Scrollable Content Canvas -->
@@ -21,157 +34,186 @@
                 </div>
                 <div class="p-stack-lg">
                     <form method="post" action="" class="flex flex-col md:flex-row items-end gap-stack-lg ">
-                        <div class="flex-1 w-full space-y-unit border border-black px-4">
+                        <div class="flex-1 w-full space-y-unit px-4">
 
-                            <div class="flex gap-6">
-                                <div class="flex flex-1 flex-col">
-                                    <label class="font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_uom_name">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+
+                                <!-- Item Number -->
+                                <div class="flex flex-col gap-1">
+                                    <label class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_item_number">
                                         Item Number
                                     </label>
                                     <input class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_uom_name"
-                                        placeholder="e.g. Pcs, Box, Kg, Liter, Meter..."
+                                        id="input_item_number"
+                                        placeholder="Item Number"
                                         type="text"
-                                        name="input_uom_name" required />
+                                        name="input_item_number" required />
                                 </div>
-                                <div class="flex flex-1 flex-col">
-                                    <label class="font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_uom_name">
+
+                                <!-- Item Description -->
+                                <div class="flex flex-col gap-1">
+                                    <label class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_item_description">
                                         Item Description
                                     </label>
                                     <input class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_uom_name"
-                                        placeholder="e.g. Pcs, Box, Kg, Liter, Meter..."
+                                        id="input_item_description"
+                                        placeholder="Item Description"
                                         type="text"
-                                        name="input_uom_name" required />
+                                        name="input_item_description" required />
+                                </div>
+                                <!-- Item Class -->
+                                <div class="flex flex-col gap-1">
+                                    <label class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_item_description">
+                                        Item Class
+                                    </label>
+                                    <select class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white outline-none text-slate-700 invalid:text-slate-400 cursor-pointer"
+                                        id="input_item_class"
+                                        name="input_item_class" required>
+
+                                        <option value="" disabled selected hidden>Select Item Class</option>
+                                        <?php
+                                        while ($row = mysqli_fetch_assoc($getItemClass)) {
+                                            echo '<option value="' . htmlspecialchars($row['itemclass_id']) . '" class="text-slate-700">' . htmlspecialchars($row['itemclass_name']) . '</option>';
+                                        }
+
+                                        ?>
+                                    </select>
                                 </div>
 
-
-
-                                <!-- <button class="bg-primary text-on-primary h-11 px-8 rounded-lg font-bold hover:bg-[#001f70] transition-colors flex items-center gap-2 shadow-sm text-nowrap cursor-pointer"
-                                    type="submit" name="addUom">
-                                    <span class="material-symbols-outlined text-sm">add</span>
-                                    Add UOM
-                                </button> -->
-                            </div>
-                            <div class="flex gap-6">
-                                <div class="flex flex-1 flex-col">
-                                    <label class="font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_uom_name">
+                                <!-- UOM -->
+                                <div class="flex flex-col gap-1">
+                                    <label class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_uom">
                                         UOM (Unit of Measurement)
                                     </label>
-                                    <input class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_uom_name"
-                                        placeholder="e.g. Pcs, Box, Kg, Liter, Meter..."
-                                        type="text"
-                                        name="input_uom_name" required />
+                                    <select class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white outline-none text-slate-700 invalid:text-slate-400 cursor-pointer"
+                                        id="input_uom"
+                                        name="input_uom" required>
+
+                                        <option value="" disabled selected hidden>Select Base UOM</option>
+                                        <?php
+                                        while ($row = mysqli_fetch_assoc($getUom)) {
+                                            echo '<option value="' . htmlspecialchars($row['uom_id']) . '" class="text-slate-700">' . htmlspecialchars($row['uom_name']) . '</option>';
+                                        }
+
+                                        ?>
+                                    </select>
                                 </div>
-                                <div class="flex flex-1 flex-col">
-                                    <label class="font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_uom_name">
+
+
+                                <!-- Purchase UoM -->
+                                <div class="flex flex-col gap-1">
+                                    <label class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_purchase_uom">
                                         Purchase UoM
                                     </label>
-                                    <input class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_uom_name"
-                                        placeholder="e.g. Pcs, Box, Kg, Liter, Meter..."
-                                        type="text"
-                                        name="input_uom_name" required />
+                                    <select class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white outline-none text-slate-700 invalid:text-slate-400 cursor-pointer"
+                                        id="input_purchase_uom"
+                                        name="input_purchase_uom" required>
+
+                                        <option value="" disabled selected hidden>Select Purchase UOM</option>
+                                        <?php
+                                        while ($row = mysqli_fetch_assoc($getPurchaseUom)) {
+                                            echo '<option value="' . htmlspecialchars($row['uom_id']) . '" class="text-slate-700">' . htmlspecialchars($row['uom_name']) . '</option>';
+                                        }
+
+                                        ?>
+                                    </select>
                                 </div>
 
-
-
-                                <!-- <button class="bg-primary text-on-primary h-11 px-8 rounded-lg font-bold hover:bg-[#001f70] transition-colors flex items-center gap-2 shadow-sm text-nowrap cursor-pointer"
-                                    type="submit" name="addUom">
-                                    <span class="material-symbols-outlined text-sm">add</span>
-                                    Add UOM
-                                </button> -->
-                            </div>
-                            <div class="flex gap-6">
-                                <div class="flex flex-1 flex-col">
-                                    <label class="font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_uom_name">
+                                <!-- Qty UOM -->
+                                <div class="flex flex-col gap-1">
+                                    <label class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_qty_uom">
                                         Qty UOM
                                     </label>
                                     <input class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_uom_name"
-                                        placeholder="e.g. Pcs, Box, Kg, Liter, Meter..."
+                                        id="input_qty_uom"
+                                        placeholder="Qty UOM"
                                         type="text"
-                                        name="input_uom_name" required />
+                                        name="input_qty_uom" required />
                                 </div>
-                                <div class="flex flex-1 flex-col">
-                                    <label class="font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_uom_name">
+
+                                <!-- Standard Cost -->
+                                <div class="flex flex-col gap-1">
+                                    <label class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_standard_cost">
                                         Standard Cost
                                     </label>
                                     <input class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_uom_name"
-                                        placeholder="e.g. Pcs, Box, Kg, Liter, Meter..."
+                                        id="input_standard_cost"
+                                        placeholder="Standard Cost"
                                         type="text"
-                                        name="input_uom_name" required />
+                                        name="input_standard_cost" required />
                                 </div>
 
-
-
-                                <!-- <button class="bg-primary text-on-primary h-11 px-8 rounded-lg font-bold hover:bg-[#001f70] transition-colors flex items-center gap-2 shadow-sm text-nowrap cursor-pointer"
-                                    type="submit" name="addUom">
-                                    <span class="material-symbols-outlined text-sm">add</span>
-                                    Add UOM
-                                </button> -->
-                            </div>
-                            <div class="flex gap-6">
-                                <div class="flex flex-1 flex-col">
-                                    <label class="font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_uom_name">
+                                <!-- Current Cost -->
+                                <div class="flex flex-col gap-1">
+                                    <label class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_current_cost">
                                         Current Cost
                                     </label>
                                     <input class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_uom_name"
-                                        placeholder="e.g. Pcs, Box, Kg, Liter, Meter..."
+                                        id="input_current_cost"
+                                        placeholder="Current Cost"
                                         type="text"
-                                        name="input_uom_name" required />
+                                        name="input_current_cost" required />
                                 </div>
-                                <div class="flex flex-1 flex-col">
-                                    <label class="font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_uom_name">
+
+                                <!-- Price List -->
+                                <div class="flex flex-col gap-1">
+                                    <label class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_price_list">
                                         Price List
                                     </label>
                                     <input class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_uom_name"
-                                        placeholder="e.g. Pcs, Box, Kg, Liter, Meter..."
+                                        id="input_price_list"
+                                        placeholder="Price List"
                                         type="text"
-                                        name="input_uom_name" required />
+                                        name="input_price_list" required />
                                 </div>
 
-
-
-                                <!-- <button class="bg-primary text-on-primary h-11 px-8 rounded-lg font-bold hover:bg-[#001f70] transition-colors flex items-center gap-2 shadow-sm text-nowrap cursor-pointer"
-                                    type="submit" name="addUom">
-                                    <span class="material-symbols-outlined text-sm">add</span>
-                                    Add UOM
-                                </button> -->
-                            </div>
-                            <div class="flex gap-6">
-                                <div class="flex flex-1 flex-col">
-                                    <label class="font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_uom_name">
+                                <!-- Item Category -->
+                                <div class="flex flex-col gap-1">
+                                    <label class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_item_category">
                                         Item category
                                     </label>
-                                    <input class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_uom_name"
-                                        placeholder="e.g. Pcs, Box, Kg, Liter, Meter..."
-                                        type="text"
-                                        name="input_uom_name" required />
+                                    <select class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white outline-none text-slate-700 invalid:text-slate-400 cursor-pointer"
+                                        id="input_item_category"
+                                        name="input_item_category" required>
+
+                                        <option value="" disabled selected hidden>Select Item Category</option>
+                                        <?php
+                                        while ($row = mysqli_fetch_assoc($getItemCategory)) {
+                                            echo '<option value="' . htmlspecialchars($row['item_category_id']) . '" class="text-slate-700">' . htmlspecialchars($row['item_category_name']) . '</option>';
+                                        }
+
+                                        ?>
+                                    </select>
                                 </div>
-                                <div class="flex flex-1 flex-col">
-                                    <label class="font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_uom_name">
+
+                                <!-- Outlet (Dropdown) -->
+                                <div class="flex flex-col gap-1">
+                                    <label class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider" for="input_outlet">
                                         Outlet
                                     </label>
-                                    <input class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_uom_name"
-                                        placeholder="e.g. Pcs, Box, Kg, Liter, Meter..."
-                                        type="text"
-                                        name="input_uom_name" required />
+                                    <select class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white outline-none text-slate-700 invalid:text-slate-400 cursor-pointer"
+                                        id="input_outlet"
+                                        name="input_outlet" required>
+                                        <option value="" disabled selected hidden>Select Outlet</option>
+                                        <?php
+                                        while ($row = mysqli_fetch_assoc($getOutletName)) {
+                                            echo '<option value="' . htmlspecialchars($row['outlet_id']) . '" class="text-slate-700">' . htmlspecialchars($row['outlet_name']) . '</option>';
+                                        }
+                                        ?>
+                                        <!-- <option value="outlet_1" class="text-slate-700">Outlet 1</option>
+                                        <option value="outlet_2" class="text-slate-700">Outlet 2</option>
+                                        <option value="outlet_3" class="text-slate-700">Outlet 3</option> -->
+                                    </select>
                                 </div>
 
-
-
-                                <!-- <button class="bg-primary text-on-primary h-11 px-8 rounded-lg font-bold hover:bg-[#001f70] transition-colors flex items-center gap-2 shadow-sm text-nowrap cursor-pointer"
-                                    type="submit" name="addUom">
-                                    <span class="material-symbols-outlined text-sm">add</span>
-                                    Add UOM
-                                </button> -->
+                                <!-- Submit Button -->
+                                <div class="col-span-1 md:col-span-2 flex justify-end mt-2">
+                                    <button class="bg-primary text-on-primary h-11 px-8 rounded-lg font-bold hover:bg-[#001f70] transition-colors flex items-center gap-2 shadow-sm text-nowrap cursor-pointer"
+                                        type="submit" name="addUom">
+                                        <span class="material-symbols-outlined text-sm">add</span>
+                                        Add UOM
+                                    </button>
+                                </div>
                             </div>
                             <p class="text-[12px] text-on-surface-variant">
                                 Helper Text: Use standard measurement abbreviations for clear inventory audits.
@@ -185,46 +227,74 @@
             <div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm">
                 <div class="px-stack-lg py-stack-md border-b border-outline-variant flex items-center justify-between bg-slate-50">
                     <h3 class="font-h2 text-body-lg font-bold text-primary flex items-center gap-2">
-                        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1">square_foot</span>
-                        Existing Units of Measurement
+                        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1">Inventory_2</span>
+                        Existing Master Item Records
                     </h3>
                 </div>
-                <div class="overflow-x-auto">
+                <!-- Pastikan div pembungkus memiliki lebar maksimal sesuai parent-nya (w-full) -->
+                <div class="overflow-x-auto w-full">
+                    <!-- Tambahkan min-w-max dan whitespace-nowrap di sini -->
                     <table id="uomTable" class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-surface-container-low border-b border-outline-variant">
-                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
-                                    UOM ID
+                                <!-- Anda bisa tetap menyimpan text-nowrap di <th>, atau membiarkan whitespace-nowrap di <table> mengambil alih -->
+                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider whitespace-nowrap">
+                                    Item Number
                                 </th>
-                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
-                                    UOM Name
+                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider whitespace-nowrap">
+                                    Item Description
                                 </th>
-                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
-                                    Created Date
+                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider whitespace-nowrap">
+                                    Item Class
                                 </th>
-                                <th class="px-stack-lg text-end py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider text-right">
+                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider whitespace-nowrap">
+                                    Base UOM
+                                </th>
+                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider whitespace-nowrap">
+                                    Purchasing UOM
+                                </th>
+                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider whitespace-nowrap">
+                                    Qty Purchasing UOM
+                                </th>
+                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider whitespace-nowrap">
+                                    Standard Cost
+                                </th>
+                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider whitespace-nowrap">
+                                    Current Cost
+                                </th>
+                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider whitespace-nowrap">
+                                    Price List
+                                </th>
+                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider whitespace-nowrap">
+                                    Item Category
+                                </th>
+                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider whitespace-nowrap">
+                                    Outlet Name
+                                </th>
+                                <th class="px-stack-lg text-end py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
                                     Actions
                                 </th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-outline-variant">
+                        <!-- Contoh implementasi untuk Body -->
+                        <tbody>
                             <?php
-                            while ($row = mysqli_fetch_assoc($queryGetUom)) {
-                                echo "<tr>";
-                                echo "<td class='px-stack-lg py-4 text-on-surface-variant'>" . htmlspecialchars($row['uom_id']) . "</td>";
-                                echo "<td class='px-stack-lg py-4 text-on-surface-variant'>" . htmlspecialchars($row['uom_name']) . "</td>";
-                                echo "<td class='px-stack-lg py-4 text-on-surface-variant'>" . htmlspecialchars($row['created_at']) . "</td>";
-                                echo "<td class='px-stack-lg py-4 text-on-surface-variant text-right flex justify-end gap-2.5'>";
-                                echo "<button class='edit-btn text-primary hover:text-primary/80 cursor-pointer'>";
-                                echo "<span class='material-symbols-outlined !text-3xl'>edit</span>";
-                                echo "</button>";
-                                echo "<button class='delete-btn text-error hover:text-error/80 cursor-pointer'>";
-                                echo "<span class='material-symbols-outlined !text-3xl'>delete</span>";
-                                echo "</button>";
-                                echo "</td>";
-                                echo "</tr>";
+                            while ($row = mysqli_fetch_assoc($getMasterItem)) {
+                                echo '<tr class="border-b border-outline-variant">';
+                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['Item Number']) . '</td>';
+                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['Item Description']) . '</td>';
+                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['Item Class']) . '</td>';
+                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['Base uom']) . '</td>';
+                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['Purchasing uom']) . '</td>';
+                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['Qty Purchase uom']) . '</td>';
+                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['Standard Cost']) . '</td>';
+                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['Current Cost']) . '</td>';
+                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['Price List']) . '</td>';
+                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['Item Category']) . '</td>';
+                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['Outlet Name']) . '</td>';
                             }
                             ?>
+
                         </tbody>
                     </table>
                 </div>
