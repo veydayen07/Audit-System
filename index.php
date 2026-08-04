@@ -32,7 +32,7 @@ ob_start();
 <body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen overflow-y-auto flex">
     <!-- SideNavBar -->
     <nav
-        class="fixed h-full w-64 left-0 top-0 bg-surface bg-surface-container-low shadow-sm flex flex-col h-screen py-gutter px-stack-md z-40 hidden md:flex">
+        class="fixed  w-64 left-0 top-0  bg-surface-container-low shadow-sm flex flex-col h-screen py-gutter px-stack-md z-40  md:flex">
         <div class="mb-gutter flex items-center gap-stack-md">
             <img class="w-10 h-10 rounded-lg shadow-sm object-cover"
                 data-alt="A minimalist, modern corporate logo for an enterprise audit system, featuring clean geometric shapes in deep primary blue and soft slate. The design is sleek, trustworthy, and scalable, placed on a pure white background with subtle volumetric lighting to emphasize professional precision."
@@ -163,7 +163,7 @@ ob_start();
     <div class="flex-1 flex flex-col md:ml-64 relative h-screen">
         <!-- TopNavBar -->
         <header
-            class="fixed top-0 right-0 w-full md:w-[calc(100%-16rem)] z-50 bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-margin-desktop h-16 shadow-sm z-100">
+            class="fixed top-0 right-0 w-full md:w-[calc(100%-16rem)]  bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-margin-desktop h-16 shadow-sm z-100">
             <div class="flex items-center gap-gutter">
                 <h2 class="font-h2 text-h2 text-primary font-bold md:hidden">AuditSystem</h2>
                 <div class="relative hidden sm:block">

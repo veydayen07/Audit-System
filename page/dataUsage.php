@@ -251,7 +251,7 @@ if (isset($_POST['deleteDataUsage'])) {
                                     Usage Date
                                 </th>
                                 <th
-                                    class="px-stack-lg text-end py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider text-right">
+                                    class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider text-right">
                                     Actions</th>
                             </tr>
                         </thead>
@@ -342,7 +342,7 @@ if (isset($_POST['deleteDataUsage'])) {
 </main>
 
 <div id="editModal"
-    class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-[rgba(0,0,0,0.4)] backdrop-blur-[2px]">
+    class="fixed inset-0 z-100 hidden items-center justify-center p-4 bg-[rgba(0,0,0,0.4)] backdrop-blur-[2px]">
     <div
         class="w-full max-w-2xl overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-xl">
         <div class="flex items-center justify-between border-b border-outline-variant bg-slate-50 px-6 py-4">
@@ -420,7 +420,7 @@ if (isset($_POST['deleteDataUsage'])) {
 </div>
 
 <!-- Delete Modal -->
-<div class="fixed inset-0 z-[100] hidden items-center justify-center p-margin-mobile modal-overlay backdrop-blur-[2px]"
+<div class="fixed inset-0 z-100 hidden items-center justify-center p-margin-mobile modal-overlay backdrop-blur-[2px]"
     id="deleteModal">
     <div
         class="bg-surface-container-lowest w-full max-w-sm rounded-xl shadow-xl overflow-hidden border border-outline-variant">
