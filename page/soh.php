@@ -59,7 +59,7 @@ if (isset($_POST['deleteSoh'])) {
     );
 
     if ($query) {
-        header("Location: soh.php?status=success");
+        header("Location: ?page=soh&status=success");
         exit();
     } else {
         echo "Error: " . mysqli_error($conn);

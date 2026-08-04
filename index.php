@@ -206,21 +206,21 @@ ob_start();
                 class="flex-1 overflow-y-auto   p-margin-mobile md:p-margin-desktop bg-surface-bright flex items-center justify-center text-on-surface-variant">
                 <?php
                 $pages = [
-                    'dashboard' => 'dashboard.php',
-                    'masterItem' => 'masterItem.php',
-                    'itemCategory' => 'itemCategory.php',
-                    'itemClass' => 'itemClass.php',
-                    'outlets' => 'outlets.php',
-                    'uom' => 'uom.php',
-                    'transaction' => 'transaction.php',
-                    'movement' => 'movement.php',
-                    'soh' => 'soh.php',
-                    'audit' => 'audit.php',
-                    'dataUsage' => 'dataUsage.php',
-                    'endBalance' => 'endBalance.php',
-                    'reports' => 'reports.php',
-                    'settings' => 'settings.php',
-                    'support' => 'support.php'
+                    'dashboard' => './page/dashboard.php',
+                    'masterItem' => './page/masterItem.php',
+                    'itemCategory' => './page/itemCategory.php',
+                    'itemClass' => './page/itemClass.php',
+                    'outlets' => './page/outlets.php',
+                    'uom' => './page/uom.php',
+                    'transaction' => './page/transaction.php',
+                    'movement' => './page/movement.php',
+                    'soh' => './page/soh.php',
+                    'audit' => './page/audit.php',
+                    'dataUsage' => './page/dataUsage.php',
+                    'endBalance' => './page/endBalance.php',
+                    'reports' => './page/reports.php',
+                    'settings' => './page/settings.php',
+                    'support' => './page/support.php'
                 ];
                 $pagekey = $_GET['page'] ?? 'dashboard';
                 if (array_key_exists($pagekey, $pages)) {
