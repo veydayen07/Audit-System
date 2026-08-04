@@ -179,7 +179,7 @@ ob_start();
                     'movement' => 'movement.php',
                     'soh' => 'soh.php',
                     'audit' => 'audit.php',
-                    'data-usage' => 'dataUsage.php',
+                    'dataUsage' => 'dataUsage.php',
                     'endBalance' => 'endBalance.php',
                     'reports' => 'reports.php',
                     'settings' => 'settings.php',
