@@ -116,30 +116,7 @@ while ($row = mysqli_fetch_assoc($result)) {
 
 $getMasterItem = mysqli_query(
     $conn,
-    "SELECT m.item_id,
-            m.item_number,
-            m.item_desc,
-            m.itemclass_id,
-            c.itemclass_name,
-            m.base_uom_id,
-            bu.uom_name AS base_uom_name,
-            m.purch_uom_id,
-            pu.uom_name AS purch_uom_name,
-            m.qty_purch_uom,
-            m.standart_cost,
-            m.current_cost,
-            m.price_list,
-            m.item_category_id,
-            cat.item_category_name,
-            m.outlet_id,
-            o.outlet_name
-     FROM master_item m
-     LEFT JOIN item_class c ON m.itemclass_id = c.itemclass_id
-     LEFT JOIN uom bu ON m.base_uom_id = bu.uom_id
-     LEFT JOIN uom pu ON m.purch_uom_id = pu.uom_id
-     LEFT JOIN item_category cat ON m.item_category_id = cat.item_category_id
-     LEFT JOIN outlet o ON m.outlet_id = o.outlet_id
-     ORDER BY m.created_at DESC"
+    "Call GetMasterItemDetails()"
 );
 ?>
 

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jul 26, 2026 at 06:05 PM
+-- Generation Time: Aug 04, 2026 at 02:29 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -20,6 +20,44 @@ SET time_zone = "+00:00";
 --
 -- Database: `audit_db`
 --
+
+DELIMITER $$
+--
+-- Procedures
+--
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetMasterItemDetails` ()   BEGIN
+    SELECT m.item_id,
+           m.item_number,
+           m.item_desc,
+           m.itemclass_id,
+           c.itemclass_name,
+           m.base_uom_id,
+           bu.uom_name AS base_uom_name,
+           m.purch_uom_id,
+           pu.uom_name AS purch_uom_name,
+           m.qty_purch_uom,
+           m.standart_cost,
+           m.current_cost,
+           m.price_list,
+           m.item_category_id,
+           cat.item_category_name,
+           m.outlet_id,
+           o.outlet_name
+    FROM master_item m
+    LEFT JOIN item_class c
+        ON m.itemclass_id = c.itemclass_id
+    LEFT JOIN uom bu
+        ON m.base_uom_id = bu.uom_id
+    LEFT JOIN uom pu
+        ON m.purch_uom_id = pu.uom_id
+    LEFT JOIN item_category cat
+        ON m.item_category_id = cat.item_category_id
+    LEFT JOIN outlet o
+        ON m.outlet_id = o.outlet_id
+    ORDER BY m.created_at DESC;
+END$$
+
+DELIMITER ;
 
 -- --------------------------------------------------------
 
@@ -79,9 +117,11 @@ CREATE TABLE `item_category` (
 --
 
 INSERT INTO `item_category` (`item_category_id`, `item_category_name`, `created_at`, `updated_at`) VALUES
-(1, 'Food', '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
+(1, 'MBG', '2026-07-19 18:39:27', '2026-07-31 16:56:51'),
 (2, 'Beverage', '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
-(3, 'Packaging', '2026-07-19 18:39:27', '2026-07-19 18:39:27');
+(3, 'Packaging', '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
+(4, 'Cleaning Supplies', '2026-07-26 18:10:38', '2026-07-26 18:10:38'),
+(5, 'Merchandise hero', '2026-07-26 18:10:38', '2026-07-31 16:56:26');
 
 -- --------------------------------------------------------
 
@@ -101,9 +141,14 @@ CREATE TABLE `item_class` (
 --
 
 INSERT INTO `item_class` (`itemclass_id`, `itemclass_name`, `created_at`, `updated_at`) VALUES
-(1, 'Raw Material', '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
+(1, 'Raw Materialjdjjdl', '2026-07-19 18:39:27', '2026-07-30 16:55:41'),
 (2, 'Finished Goods', '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
-(3, 'Supplies', '2026-07-19 18:39:27', '2026-07-19 18:39:27');
+(3, 'Suppliesjj', '2026-07-19 18:39:27', '2026-07-30 17:01:48'),
+(4, 'Consumables', '2026-07-26 18:10:38', '2026-07-26 18:10:38'),
+(5, 'Assets', '2026-07-26 18:10:38', '2026-07-26 18:10:38'),
+(6, 'test', '2026-07-27 14:10:17', '2026-07-27 14:10:17'),
+(10, 'mmmddxx', '2026-07-27 17:22:27', '2026-07-27 18:18:48'),
+(12, 'yeyeyeyeye', '2026-07-27 17:34:15', '2026-07-27 17:34:15');
 
 -- --------------------------------------------------------
 
@@ -116,7 +161,6 @@ CREATE TABLE `master_item` (
   `item_number` varchar(50) NOT NULL,
   `item_desc` varchar(255) NOT NULL,
   `itemclass_id` int(11) NOT NULL,
-  `uom_schedule` varchar(50) DEFAULT NULL,
   `base_uom_id` int(11) NOT NULL,
   `purch_uom_id` int(11) NOT NULL,
   `standart_cost` decimal(18,2) DEFAULT 0.00,
@@ -133,10 +177,15 @@ CREATE TABLE `master_item` (
 -- Dumping data for table `master_item`
 --
 
-INSERT INTO `master_item` (`item_id`, `item_number`, `item_desc`, `itemclass_id`, `uom_schedule`, `base_uom_id`, `purch_uom_id`, `standart_cost`, `current_cost`, `qty_purch_uom`, `price_list`, `item_category_id`, `outlet_id`, `created_at`, `updated_at`) VALUES
-(1, 'ITM-001', 'Beras Premium', 1, 'SCH-01', 2, 2, 15000.00, 15500.00, 1, 18000.00, 1, 1, '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
-(2, 'ITM-002', 'Sirup Vanilla', 1, 'SCH-02', 3, 4, 80000.00, 85000.00, 12, 100000.00, 2, 1, '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
-(3, 'ITM-003', 'Gelas Plastik 16oz', 3, 'SCH-03', 1, 4, 500.00, 550.00, 1000, 750.00, 3, 2, '2026-07-19 18:39:27', '2026-07-19 18:39:27');
+INSERT INTO `master_item` (`item_id`, `item_number`, `item_desc`, `itemclass_id`, `base_uom_id`, `purch_uom_id`, `standart_cost`, `current_cost`, `qty_purch_uom`, `price_list`, `item_category_id`, `outlet_id`, `created_at`, `updated_at`) VALUES
+(1, 'ITM-001', 'Beras Premium', 1, 2, 2, 15000.00, 15500.00, 1, 18000.00, 1, 1, '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
+(2, 'ITM-002', 'Sirup Vanilla', 1, 3, 4, 80000.00, 85000.00, 12, 100000.00, 2, 1, '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
+(3, 'ITM-003', 'Gelas Plastik 16oz', 3, 1, 4, 500.00, 550.00, 1000, 750.00, 3, 2, '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
+(4, 'ITM-004', 'Biji Kopi Arabica 1Kg', 1, 6, 2, 120000.00, 125000.00, 1, 150000.00, 2, 2, '2026-07-26 18:10:39', '2026-08-02 17:40:31'),
+(5, 'ITM-005', 'Sabun Cuci Piring 5L', 4, 3, 3, 45000.00, 46000.00, 1, 50000.00, 4, 3, '2026-07-26 18:10:39', '2026-07-26 18:10:39'),
+(6, 'ITM-006', 'Kaos Seragam Karyawan', 5, 1, 1, 75000.00, 75000.00, 1, 0.00, 5, 4, '2026-07-26 18:10:39', '2026-07-26 18:10:39'),
+(7, 'ITM-007', 'Gula Pasir 1 Kg', 1, 2, 5, 14000.00, 14500.00, 20, 16000.00, 1, 3, '2026-07-26 18:10:39', '2026-07-26 18:10:39'),
+(8, 'MBG-001', 'MBG Makan Bergiji GoodGame', 4, 6, 4, 0.00, 0.00, 990, 0.00, 1, 2, '2026-08-02 17:42:45', '2026-08-02 17:42:45');
 
 -- --------------------------------------------------------
 
@@ -175,7 +224,9 @@ CREATE TABLE `outlet` (
 
 INSERT INTO `outlet` (`outlet_id`, `outlet_name`, `created_at`, `updated_at`) VALUES
 (1, 'Outlet Jakarta Pusat', '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
-(2, 'Outlet Bekasi Barat', '2026-07-19 18:39:27', '2026-07-19 18:39:27');
+(2, 'Outlet Bekasi Barat hiu', '2026-07-19 18:39:27', '2026-07-31 16:37:30'),
+(3, 'Outlet Bandung', '2026-07-26 18:10:38', '2026-07-26 18:10:38'),
+(4, 'Outlet Surabaya', '2026-07-26 18:10:38', '2026-07-26 18:10:38');
 
 -- --------------------------------------------------------
 
@@ -279,6 +330,18 @@ CREATE TABLE `soh` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `soh`
+--
+
+INSERT INTO `soh` (`soh_id`, `item_id`, `outlet_id`, `qty`, `created_at`, `updated_at`) VALUES
+(1, 1, 1, 50.00, '2026-08-03 18:06:42', '2026-08-03 18:06:42'),
+(2, 2, 1, 15.00, '2026-08-03 18:06:42', '2026-08-03 18:06:42'),
+(3, 3, 1, 200.00, '2026-08-03 18:06:42', '2026-08-03 18:06:42'),
+(4, 1, 2, 30.00, '2026-08-03 18:06:42', '2026-08-03 18:06:42'),
+(5, 2, 2, 10.00, '2026-08-03 18:06:42', '2026-08-03 18:06:42'),
+(6, 3, 2, 500.00, '2026-08-03 18:06:42', '2026-08-03 18:06:42');
+
 -- --------------------------------------------------------
 
 --
@@ -300,7 +363,10 @@ INSERT INTO `uom` (`uom_id`, `uom_name`, `created_at`, `updated_at`) VALUES
 (1, 'PCS', '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
 (2, 'KG', '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
 (3, 'LITER', '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
-(4, 'BOX', '2026-07-19 18:39:27', '2026-07-19 18:39:27');
+(4, 'BOX', '2026-07-19 18:39:27', '2026-07-19 18:39:27'),
+(5, 'PACK', '2026-07-26 18:10:38', '2026-07-26 18:10:38'),
+(6, 'GRAM', '2026-07-26 18:10:38', '2026-07-26 18:10:38'),
+(8, 'ompreng MBG', '2026-07-31 17:00:26', '2026-07-31 17:00:37');
 
 -- --------------------------------------------------------
 
@@ -458,19 +524,19 @@ ALTER TABLE `data_usage`
 -- AUTO_INCREMENT for table `item_category`
 --
 ALTER TABLE `item_category`
-  MODIFY `item_category_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `item_category_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `item_class`
 --
 ALTER TABLE `item_class`
-  MODIFY `itemclass_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `itemclass_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=36;
 
 --
 -- AUTO_INCREMENT for table `master_item`
 --
 ALTER TABLE `master_item`
-  MODIFY `item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT for table `movement`
@@ -482,7 +548,7 @@ ALTER TABLE `movement`
 -- AUTO_INCREMENT for table `outlet`
 --
 ALTER TABLE `outlet`
-  MODIFY `outlet_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `outlet_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `receiving`
@@ -512,13 +578,13 @@ ALTER TABLE `sales`
 -- AUTO_INCREMENT for table `soh`
 --
 ALTER TABLE `soh`
-  MODIFY `soh_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `soh_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `uom`
 --
 ALTER TABLE `uom`
-  MODIFY `uom_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `uom_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `users`

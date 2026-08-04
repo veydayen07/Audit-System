@@ -1,0 +1,696 @@
+<!doctype html>
+<html class="light" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Stock on Hand - AuditPro Systems</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "inverse-surface": "#2d3133",
+              "tertiary-fixed": "#d8e2ff",
+              "on-secondary-fixed-variant": "#38485d",
+              "on-secondary-fixed": "#0b1c30",
+              "surface-dim": "#d8dadc",
+              "surface-container-low": "#f2f4f6",
+              "tertiary-container": "#00489e",
+              outline: "#757684",
+              primary: "#00288e",
+              "secondary-fixed-dim": "#b7c8e1",
+              "secondary-fixed": "#d3e4fe",
+              "on-error-container": "#93000a",
+              "outline-variant": "#c4c5d5",
+              "inverse-on-surface": "#eff1f3",
+              "on-secondary": "#ffffff",
+              "on-background": "#191c1e",
+              error: "#ba1a1a",
+              "error-container": "#ffdad6",
+              "primary-fixed": "#dde1ff",
+              "tertiary-fixed-dim": "#adc6ff",
+              "surface-tint": "#3755c3",
+              "primary-fixed-dim": "#b8c4ff",
+              "on-error": "#ffffff",
+              "surface-container-high": "#e6e8ea",
+              surface: "#f7f9fb",
+              "on-primary-fixed-variant": "#173bab",
+              "primary-container": "#1e40af",
+              "on-primary-fixed": "#001453",
+              "on-surface-variant": "#444653",
+              "on-primary": "#ffffff",
+              "on-surface": "#191c1e",
+              "on-tertiary": "#ffffff",
+              "inverse-primary": "#b8c4ff",
+              "surface-container-lowest": "#ffffff",
+              "on-tertiary-container": "#9cbbff",
+              "on-tertiary-fixed-variant": "#004395",
+              "surface-container-highest": "#e0e3e5",
+              "surface-container": "#eceef0",
+              background: "#f7f9fb",
+              "surface-bright": "#f7f9fb",
+              "on-tertiary-fixed": "#001a42",
+              tertiary: "#003272",
+              "on-secondary-container": "#54647a",
+              "on-primary-container": "#a8b8ff",
+              "surface-variant": "#e0e3e5",
+              "secondary-container": "#d0e1fb",
+              secondary: "#505f76",
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+            spacing: {
+              "margin-desktop": "32px",
+              "margin-mobile": "16px",
+              gutter: "24px",
+              "stack-sm": "8px",
+              unit: "4px",
+              "stack-lg": "24px",
+              "container-max": "1440px",
+              "stack-md": "16px",
+            },
+            fontFamily: {
+              "body-lg": ["Inter"],
+              "body-sm": ["Inter"],
+              "data-tabular": ["Inter"],
+              "label-caps": ["Inter"],
+              "body-md": ["Inter"],
+              "h1-mobile": ["Inter"],
+              h1: ["Inter"],
+              h2: ["Inter"],
+            },
+            fontSize: {
+              "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }],
+              "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+              "data-tabular": [
+                "14px",
+                { lineHeight: "20px", fontWeight: "500" },
+              ],
+              "label-caps": [
+                "12px",
+                {
+                  lineHeight: "16px",
+                  letterSpacing: "0.05em",
+                  fontWeight: "600",
+                },
+              ],
+              "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+              "h1-mobile": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+              h1: [
+                "32px",
+                {
+                  lineHeight: "40px",
+                  letterSpacing: "-0.02em",
+                  fontWeight: "700",
+                },
+              ],
+              h2: [
+                "24px",
+                {
+                  lineHeight: "32px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+      .material-symbols-outlined.filled {
+        font-variation-settings:
+          "FILL" 1,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+    </style>
+  </head>
+  <body class="bg-background text-on-background font-body-md min-h-screen flex">
+    <!-- SideNavBar -->
+    <nav
+      class="bg-surface dark:bg-inverse-surface h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest dark:bg-surface-container-low border-r border-outline-variant shadow-sm flex flex-col h-full p-stack-md z-50"
+    >
+      <div class="mb-stack-lg flex items-center gap-stack-md px-4 py-2">
+        <div
+          class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center shrink-0"
+        >
+          <span
+            class="material-symbols-outlined filled text-on-primary-container"
+            >shield_person</span
+          >
+        </div>
+        <div class="overflow-hidden">
+          <h2
+            class="font-h2 text-h2 font-bold text-primary dark:text-primary-fixed truncate"
+          >
+            AuditPro Systems
+          </h2>
+          <p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+            Enterprise Auditor
+          </p>
+        </div>
+      </div>
+      <div class="mb-stack-lg px-4">
+        <button
+          class="w-full bg-primary text-on-primary hover:bg-primary/90 font-label-caps text-label-caps py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors"
+        >
+          <span class="material-symbols-outlined" style="font-size: 18px"
+            >add</span
+          >
+          New Audit Report
+        </button>
+      </div>
+      <ul
+        class="flex flex-col gap-1 flex-1 overflow-y-auto font-body-md text-body-md"
+      >
+        <li>
+          <a
+            class="flex items-center gap-stack-md px-4 py-3 text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high dark:hover:bg-on-secondary-fixed-variant/50 rounded-lg transition-colors hover:bg-surface-container-high dark:hover:bg-inverse-surface Active: scale-95 duration-150 ease-in-out"
+            href="#"
+          >
+            <span class="material-symbols-outlined">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class="flex items-center gap-stack-md px-4 py-3 text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high dark:hover:bg-on-secondary-fixed-variant/50 rounded-lg transition-colors hover:bg-surface-container-high dark:hover:bg-inverse-surface Active: scale-95 duration-150 ease-in-out"
+            href="#"
+          >
+            <span class="material-symbols-outlined">inventory_2</span>
+            <span>Inventory</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class="flex items-center gap-stack-md px-4 py-3 text-primary dark:text-primary-fixed font-bold bg-secondary-container dark:bg-on-secondary-fixed-variant rounded-lg Active: scale-95 duration-150 ease-in-out"
+            href="#"
+          >
+            <span
+              class="material-symbols-outlined filled text-primary dark:text-primary-fixed"
+              >inventory</span
+            >
+            <span>Stock on Hand</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class="flex items-center gap-stack-md px-4 py-3 text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high dark:hover:bg-on-secondary-fixed-variant/50 rounded-lg transition-colors hover:bg-surface-container-high dark:hover:bg-inverse-surface Active: scale-95 duration-150 ease-in-out"
+            href="#"
+          >
+            <span class="material-symbols-outlined">receipt_long</span>
+            <span>Audit Logs</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class="flex items-center gap-stack-md px-4 py-3 text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high dark:hover:bg-on-secondary-fixed-variant/50 rounded-lg transition-colors hover:bg-surface-container-high dark:hover:bg-inverse-surface Active: scale-95 duration-150 ease-in-out"
+            href="#"
+          >
+            <span class="material-symbols-outlined">settings</span>
+            <span>Settings</span>
+          </a>
+        </li>
+      </ul>
+      <ul
+        class="flex flex-col gap-1 mt-auto pt-stack-md border-t border-outline-variant/50 font-body-md text-body-md"
+      >
+        <li>
+          <a
+            class="flex items-center gap-stack-md px-4 py-3 text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high dark:hover:bg-on-secondary-fixed-variant/50 rounded-lg transition-colors hover:bg-surface-container-high dark:hover:bg-inverse-surface Active: scale-95 duration-150 ease-in-out"
+            href="#"
+          >
+            <span class="material-symbols-outlined">help</span>
+            <span>Help Center</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class="flex items-center gap-stack-md px-4 py-3 text-error hover:bg-error-container/20 rounded-lg transition-colors Active: scale-95 duration-150 ease-in-out"
+            href="#"
+          >
+            <span class="material-symbols-outlined">logout</span>
+            <span>Sign Out</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <!-- Main Content Area -->
+    <div class="flex-1 ml-64 flex flex-col min-h-screen">
+      <!-- TopAppBar -->
+      <header
+        class="bg-surface-container-lowest dark:bg-surface-container-low border-b border-outline-variant shadow-sm docked full-width top-0 sticky z-40 flex justify-between items-center h-16 px-margin-desktop font-body-lg text-body-lg"
+      >
+        <!-- Search Bar (on_left) -->
+        <div class="flex-1 max-w-md flex items-center relative">
+          <span
+            class="material-symbols-outlined absolute left-3 text-on-surface-variant"
+            >search</span
+          >
+          <input
+            class="w-full bg-surface-container-low border-none rounded-lg pl-10 pr-4 py-2 font-body-sm text-body-sm focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all"
+            placeholder="Search AuditPro Inventory..."
+            type="text"
+          />
+        </div>
+        <!-- Trailing Icons & Profile -->
+        <div class="flex items-center gap-stack-md">
+          <button
+            class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface transition-colors Active: opacity-80 transition-opacity"
+          >
+            <span class="material-symbols-outlined">notifications</span>
+          </button>
+          <button
+            class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface transition-colors Active: opacity-80 transition-opacity"
+          >
+            <span class="material-symbols-outlined">history</span>
+          </button>
+          <button
+            class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface transition-colors Active: opacity-80 transition-opacity"
+          >
+            <span class="material-symbols-outlined">download</span>
+          </button>
+          <div
+            class="w-8 h-8 rounded-full ml-2 border border-outline-variant overflow-hidden"
+          >
+            <img
+              alt="Auditor profile photo"
+              class="w-full h-full object-cover"
+              data-alt="A professional headshot of a corporate auditor in a modern, well-lit office setting. The lighting is soft and natural, emphasizing a clean, light-mode enterprise aesthetic with crisp white surroundings and subtle blue accents. The mood is confident and trustworthy."
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQU7DrLnRnRwebdi2WjFGh-OFMwyHHey6rfCwErUgiokByJYUmUMDXuluKQQ8nrXy4w9mqdG7IFZ5IXdlLzAJRNF9IJwBOKscmb4pSs5lZeF2OKsK4TsogxLwWqOXM1ZnwcMeRQJ7gJatMWpk9ExAqOpEcuU8rwv7tMdjPGA-rrmFuF4O2V6itfI-EFur_TBdpfGY50x1qbCDg3zl8dONll2NvQtJGxbe0Yxbip_n6FZEpJicdEpG16g"
+            />
+          </div>
+        </div>
+      </header>
+      <!-- Canvas -->
+      <main class="flex-1 p-margin-desktop overflow-y-auto">
+        <div class="max-w-[1200px] mx-auto">
+          <div class="mb-stack-lg">
+            <h1 class="font-h1 text-h1 text-on-background">Stock on Hand</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant mt-1">
+              Manage current inventory levels and record stock adjustments.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+            <!-- Form Section (Bento Grid Style) -->
+            <div class="lg:col-span-1">
+              <div
+                class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm p-stack-lg h-full relative overflow-hidden group"
+              >
+                <!-- Decorative background accent -->
+                <div
+                  class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -z-10 group-hover:scale-110 transition-transform duration-500"
+                ></div>
+                <h2
+                  class="font-h2 text-h2 text-on-background mb-stack-md flex items-center gap-2"
+                >
+                  <span class="material-symbols-outlined text-primary"
+                    >edit_document</span
+                  >
+                  Stock Adjustment
+                </h2>
+                <p
+                  class="font-body-sm text-body-sm text-on-surface-variant mb-stack-lg border-b border-outline-variant/30 pb-4"
+                >
+                  Register new stock counts or adjust existing inventory
+                  quantities across locations.
+                </p>
+                <form class="flex flex-col gap-stack-md" id="stockForm">
+                  <div>
+                    <label
+                      class="block font-data-tabular text-data-tabular text-on-surface mb-unit"
+                      for="itemNumber"
+                      >Item Number</label
+                    >
+                    <div class="relative">
+                      <select
+                        class="w-full bg-surface-container-lowest border border-outline-variant text-on-background font-body-sm text-body-sm rounded-lg focus:ring-1 focus:ring-primary focus:border-primary appearance-none px-4 py-2.5 transition-colors"
+                        id="itemNumber"
+                      >
+                        <option disabled="" selected="" value="">
+                          Select Item
+                        </option>
+                        <option value="IT-001">IT-001</option>
+                        <option value="IT-002">IT-002</option>
+                        <option value="OF-105">OF-105</option>
+                        <option value="NW-404">NW-404</option>
+                        <option value="SV-999">SV-999</option>
+                      </select>
+                      <span
+                        class="material-symbols-outlined absolute right-3 top-2.5 text-on-surface-variant pointer-events-none"
+                        >expand_more</span
+                      >
+                    </div>
+                  </div>
+                  <div>
+                    <label
+                      class="block font-data-tabular text-data-tabular text-on-surface mb-unit"
+                      for="itemDesc"
+                      >Item Description</label
+                    >
+                    <input
+                      class="w-full bg-surface-container-low border border-outline-variant/50 text-on-surface-variant font-body-sm text-body-sm rounded-lg px-4 py-2.5 cursor-not-allowed opacity-70"
+                      disabled=""
+                      id="itemDesc"
+                      placeholder="Auto-fills from Item Number"
+                      type="text"
+                    />
+                    <p
+                      class="font-label-caps text-[10px] text-on-surface-variant/70 mt-1 uppercase tracking-wider"
+                    >
+                      System Managed Field
+                    </p>
+                  </div>
+                  <div>
+                    <label
+                      class="block font-data-tabular text-data-tabular text-on-surface mb-unit"
+                      for="outlet"
+                      >Outlet / Location</label
+                    >
+                    <div class="relative">
+                      <select
+                        class="w-full bg-surface-container-lowest border border-outline-variant text-on-background font-body-sm text-body-sm rounded-lg focus:ring-1 focus:ring-primary focus:border-primary appearance-none px-4 py-2.5 transition-colors"
+                        id="outlet"
+                      >
+                        <option disabled="" selected="" value="">
+                          Select Location
+                        </option>
+                        <option value="HQ-Main">HQ - Main Warehouse</option>
+                        <option value="Branch-North">North Branch</option>
+                        <option value="Branch-East">East Branch</option>
+                        <option value="Remote-Site-A">Remote Site A</option>
+                      </select>
+                      <span
+                        class="material-symbols-outlined absolute right-3 top-2.5 text-on-surface-variant pointer-events-none"
+                        >expand_more</span
+                      >
+                    </div>
+                  </div>
+                  <div>
+                    <label
+                      class="block font-data-tabular text-data-tabular text-on-surface mb-unit"
+                      for="quantity"
+                      >Quantity</label
+                    >
+                    <input
+                      class="w-full bg-surface-container-lowest border border-outline-variant text-on-background font-body-sm text-body-sm rounded-lg focus:ring-1 focus:ring-primary focus:border-primary px-4 py-2.5 transition-colors"
+                      id="quantity"
+                      min="0"
+                      placeholder="0"
+                      type="number"
+                    />
+                  </div>
+                  <div
+                    class="mt-stack-sm pt-stack-md border-t border-outline-variant/30 flex justify-end"
+                  >
+                    <button
+                      class="bg-primary hover:bg-primary-container text-on-primary font-data-tabular text-data-tabular py-2.5 px-6 rounded-lg transition-colors flex items-center gap-2 shadow-sm"
+                      type="button"
+                    >
+                      <span
+                        class="material-symbols-outlined"
+                        style="font-size: 18px"
+                        >save</span
+                      >
+                      Record Stock
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            <!-- Table Section -->
+            <div class="lg:col-span-2">
+              <div
+                class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden flex flex-col h-full"
+              >
+                <div
+                  class="p-stack-md border-b border-outline-variant bg-surface-container-low/30 flex justify-between items-center"
+                >
+                  <h3
+                    class="font-data-tabular text-body-lg font-semibold text-on-background"
+                  >
+                    Current Stock Levels
+                  </h3>
+                  <button
+                    class="text-primary hover:text-primary-container p-1 rounded transition-colors"
+                    title="Export Data"
+                  >
+                    <span class="material-symbols-outlined">download</span>
+                  </button>
+                </div>
+                <div class="overflow-x-auto flex-1">
+                  <table class="w-full text-left border-collapse min-w-[600px]">
+                    <thead>
+                      <tr
+                        class="bg-surface-container-low font-label-caps text-label-caps text-on-surface-variant border-b border-outline-variant uppercase tracking-wider"
+                      >
+                        <th class="py-3 px-4 w-24">Item No.</th>
+                        <th class="py-3 px-4">Description</th>
+                        <th class="py-3 px-4">Outlet</th>
+                        <th class="py-3 px-4 text-right">Quantity</th>
+                        <th class="py-3 px-4 w-32">Last Updated</th>
+                        <th class="py-3 px-4 w-16 text-center">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody
+                      class="font-data-tabular text-data-tabular text-on-background divide-y divide-outline-variant/30"
+                    >
+                      <tr
+                        class="hover:bg-surface-container-low/50 transition-colors"
+                      >
+                        <td class="py-3 px-4 font-medium text-primary">
+                          IT-001
+                        </td>
+                        <td class="py-3 px-4">Laptops Core i7</td>
+                        <td class="py-3 px-4 text-on-surface-variant">
+                          HQ-Main
+                        </td>
+                        <td class="py-3 px-4 text-right font-medium">45</td>
+                        <td
+                          class="py-3 px-4 text-on-surface-variant text-body-sm"
+                        >
+                          Today, 09:41
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                          <span
+                            class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-surface-container text-on-surface-variant"
+                            title="Verified"
+                          >
+                            <span
+                              class="material-symbols-outlined"
+                              style="font-size: 16px"
+                              >check_circle</span
+                            >
+                          </span>
+                        </td>
+                      </tr>
+                      <tr
+                        class="hover:bg-surface-container-low/50 transition-colors bg-surface-container-lowest"
+                      >
+                        <td class="py-3 px-4 font-medium text-primary">
+                          IT-002
+                        </td>
+                        <td class="py-3 px-4">Desktop Workstations</td>
+                        <td class="py-3 px-4 text-on-surface-variant">
+                          North Branch
+                        </td>
+                        <td class="py-3 px-4 text-right font-medium">12</td>
+                        <td
+                          class="py-3 px-4 text-on-surface-variant text-body-sm"
+                        >
+                          Yesterday
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                          <span
+                            class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-error-container/50 text-error"
+                            title="Low Stock"
+                          >
+                            <span
+                              class="material-symbols-outlined"
+                              style="font-size: 16px"
+                              >warning</span
+                            >
+                          </span>
+                        </td>
+                      </tr>
+                      <tr
+                        class="hover:bg-surface-container-low/50 transition-colors"
+                      >
+                        <td class="py-3 px-4 font-medium text-primary">
+                          OF-105
+                        </td>
+                        <td class="py-3 px-4">Ergonomic Chairs</td>
+                        <td class="py-3 px-4 text-on-surface-variant">
+                          East Branch
+                        </td>
+                        <td class="py-3 px-4 text-right font-medium">150</td>
+                        <td
+                          class="py-3 px-4 text-on-surface-variant text-body-sm"
+                        >
+                          Oct 24, 2023
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                          <span
+                            class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-surface-container text-on-surface-variant"
+                            title="Verified"
+                          >
+                            <span
+                              class="material-symbols-outlined"
+                              style="font-size: 16px"
+                              >check_circle</span
+                            >
+                          </span>
+                        </td>
+                      </tr>
+                      <tr
+                        class="hover:bg-surface-container-low/50 transition-colors bg-surface-container-lowest"
+                      >
+                        <td class="py-3 px-4 font-medium text-primary">
+                          NW-404
+                        </td>
+                        <td class="py-3 px-4">Cisco Routers 2900</td>
+                        <td class="py-3 px-4 text-on-surface-variant">
+                          HQ-Main
+                        </td>
+                        <td class="py-3 px-4 text-right font-medium">8</td>
+                        <td
+                          class="py-3 px-4 text-on-surface-variant text-body-sm"
+                        >
+                          Oct 20, 2023
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                          <span
+                            class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-error-container/50 text-error"
+                            title="Low Stock"
+                          >
+                            <span
+                              class="material-symbols-outlined"
+                              style="font-size: 16px"
+                              >warning</span
+                            >
+                          </span>
+                        </td>
+                      </tr>
+                      <tr
+                        class="hover:bg-surface-container-low/50 transition-colors"
+                      >
+                        <td class="py-3 px-4 font-medium text-primary">
+                          SV-999
+                        </td>
+                        <td class="py-3 px-4">Blade Servers G10</td>
+                        <td class="py-3 px-4 text-on-surface-variant">
+                          Remote Site A
+                        </td>
+                        <td class="py-3 px-4 text-right font-medium">4</td>
+                        <td
+                          class="py-3 px-4 text-on-surface-variant text-body-sm"
+                        >
+                          Oct 15, 2023
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                          <span
+                            class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-surface-container text-on-surface-variant"
+                            title="Pending Audit"
+                          >
+                            <span
+                              class="material-symbols-outlined"
+                              style="font-size: 16px"
+                              >pending</span
+                            >
+                          </span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div
+                  class="p-4 border-t border-outline-variant bg-surface-container-lowest flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant"
+                >
+                  <span>Showing 1 to 5 of 124 entries</span>
+                  <div class="flex gap-2">
+                    <button
+                      class="px-3 py-1 border border-outline-variant rounded hover:bg-surface-container transition-colors disabled:opacity-50"
+                      disabled=""
+                    >
+                      Prev
+                    </button>
+                    <button
+                      class="px-3 py-1 border border-outline-variant rounded hover:bg-surface-container transition-colors"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const itemNumberSelect = document.getElementById("itemNumber");
+        const itemDescInput = document.getElementById("itemDesc");
+
+        const itemDatabase = {
+          "IT-001": "Laptops Core i7 - 16GB RAM",
+          "IT-002": "Desktop Workstations - Dual Monitor",
+          "OF-105": "Ergonomic Office Chairs v2",
+          "NW-404": "Cisco Enterprise Routers 2900 Series",
+          "SV-999": "Enterprise Blade Servers Gen10",
+        };
+
+        itemNumberSelect.addEventListener("change", function () {
+          const selectedCode = this.value;
+          if (itemDatabase[selectedCode]) {
+            itemDescInput.value = itemDatabase[selectedCode];
+
+            // Add a subtle flash effect to show it updated
+            itemDescInput.classList.add(
+              "bg-tertiary-fixed",
+              "text-on-tertiary-fixed",
+            );
+            itemDescInput.classList.remove("opacity-70");
+
+            setTimeout(() => {
+              itemDescInput.classList.remove(
+                "bg-tertiary-fixed",
+                "text-on-tertiary-fixed",
+              );
+              itemDescInput.classList.add("opacity-70");
+            }, 500);
+          } else {
+            itemDescInput.value = "";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
