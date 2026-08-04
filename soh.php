@@ -1,62 +1,65 @@
 <?php
 include 'connection.php';
 
-// Fetch data UOM dari database
-$queryGetUom = mysqli_query($conn, "SELECT * FROM uom ORDER BY uom_id ASC");
-$getAllItem = mysqli_query($conn, "SELECT item_id, item_number, item_desc FROM master_item");
-$getAllOutlet = mysqli_query($conn, "SELECT outlet_id, outlet_name FROM outlet");
+$getAllSoh = mysqli_query($conn, "SELECT s.soh_id, s.item_id, s.outlet_id, m.item_number, m.item_desc, o.outlet_name, s.qty
+FROM soh AS s
+LEFT JOIN master_item AS m ON s.item_id = m.item_id
+LEFT JOIN outlet AS o ON s.outlet_id = o.outlet_id
+ORDER BY s.soh_id DESC");
+
+$getAllItem = mysqli_query($conn, "SELECT item_id, item_number, item_desc FROM master_item ORDER BY item_number");
+$getAllOutlet = mysqli_query($conn, "SELECT outlet_id, outlet_name FROM outlet ORDER BY outlet_name");
+
 $allItems = mysqli_fetch_all($getAllItem, MYSQLI_ASSOC);
-// $allOutlets = mysqli_fetch_all($getAllOutlet, MYSQLI_ASSOC);
+$allOutlets = mysqli_fetch_all($getAllOutlet, MYSQLI_ASSOC);
 
-// Tambah UOM
-if (isset($_POST['addUom'])) {
-    $uom_name = mysqli_real_escape_string($conn, $_POST['input_uom_name']);
+if (isset($_POST['addSoh'])) {
+    $item_id   = mysqli_real_escape_string($conn, $_POST['input_item_number']);
+    $outlet_id = mysqli_real_escape_string($conn, $_POST['input_outlet']);
+    $qty       = mysqli_real_escape_string($conn, $_POST['input_qty_soh']);
 
     $query = mysqli_query(
         $conn,
-        "INSERT INTO uom (uom_name) VALUES ('$uom_name')"
+        "INSERT INTO soh (item_id, outlet_id, qty) VALUES ('$item_id', '$outlet_id', '$qty')"
     );
 
     if ($query) {
-        $currentPage = isset($_GET['page']) ? $_GET['page'] : 'uom';
-        header("Location: ?page=$currentPage&status=success");
+        header("Location: ?page=soh&status=success");
         exit();
     } else {
         echo "Error: " . mysqli_error($conn);
     }
 }
 
-// Edit UOM
-if (isset($_POST['editUomName'])) {
-    $uom_id   = mysqli_real_escape_string($conn, $_POST['edit_uom_id']);
-    $uom_name = mysqli_real_escape_string($conn, $_POST['edit_uom_name']);
+if (isset($_POST['editSoh'])) {
+    $soh_id    = mysqli_real_escape_string($conn, $_POST['edit_soh_id']);
+    $item_id   = mysqli_real_escape_string($conn, $_POST['edit_item_id']);
+    $outlet_id = mysqli_real_escape_string($conn, $_POST['edit_outlet_id']);
+    $qty       = mysqli_real_escape_string($conn, $_POST['edit_qty_soh']);
 
     $query = mysqli_query(
         $conn,
-        "UPDATE uom SET uom_name='$uom_name' WHERE uom_id='$uom_id'"
+        "UPDATE soh SET item_id='$item_id', outlet_id='$outlet_id', qty='$qty' WHERE soh_id='$soh_id'"
     );
 
     if ($query) {
-        $currentPage = isset($_GET['page']) ? $_GET['page'] : 'uom';
-        header("Location: ?page=$currentPage&status=success");
+        header("Location: ?page=soh&status=success");
         exit();
     } else {
         echo "Error: " . mysqli_error($conn);
     }
 }
 
-// Delete UOM
-if (isset($_POST['deleteUom'])) {
-    $uom_id = mysqli_real_escape_string($conn, $_POST['delete_uom_id']);
+if (isset($_POST['deleteSoh'])) {
+    $soh_id = mysqli_real_escape_string($conn, $_POST['delete_soh_id']);
 
     $query = mysqli_query(
         $conn,
-        "DELETE FROM uom WHERE uom_id='$uom_id'"
+        "DELETE FROM soh WHERE soh_id='$soh_id'"
     );
 
     if ($query) {
-        $currentPage = isset($_GET['page']) ? $_GET['page'] : 'uom';
-        header("Location: ?page=$currentPage&status=success");
+        header("Location: soh.php?status=success");
         exit();
     } else {
         echo "Error: " . mysqli_error($conn);
@@ -77,7 +80,7 @@ if (isset($_POST['deleteUom'])) {
                 </p>
             </div>
 
-            <!-- New UOM Registration Card -->
+            <!-- New SoH Registration Card -->
             <div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
                 <div class="px-stack-lg py-stack-md border-b border-outline-variant bg-slate-50">
                     <h3 class="font-h2 text-body-lg font-bold text-primary flex items-center gap-2">
@@ -150,9 +153,9 @@ if (isset($_POST['deleteUom'])) {
                                 <!-- Submit Button -->
                                 <div class="col-span-1 md:col-span-2 flex justify-end mt-2">
                                     <button class="bg-primary text-on-primary h-11 px-8 rounded-lg font-bold hover:bg-[#001f70] transition-colors flex items-center gap-2 shadow-sm text-nowrap cursor-pointer"
-                                        type="submit" name="addMasterItem">
+                                        type="submit" name="addSoh">
                                         <span class="material-symbols-outlined text-sm">add</span>
-                                        Add Item
+                                        Add Stock on Hand
                                     </button>
                                 </div>
                             </div>
@@ -164,55 +167,48 @@ if (isset($_POST['deleteUom'])) {
                 </div>
             </div>
 
-            <!-- Existing UOM Table Card -->
+            <!-- Existing Stock on Hand Table Card -->
             <div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm">
                 <div class="px-stack-lg py-stack-md border-b border-outline-variant flex items-center justify-between bg-slate-50">
                     <h3 class="font-h2 text-body-lg font-bold text-primary flex items-center gap-2">
-                        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1">square_foot</span>
-                        Existing Units of Measurement
+                        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1">inventory_2</span>
+                        Stock on Hand List
                     </h3>
                 </div>
                 <div class="overflow-x-auto">
-                    <table id="uomTable" class="w-full text-left border-collapse">
+                    <table id="sohTable" class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-surface-container-low border-b border-outline-variant">
-                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
-                                    UOM ID
-                                </th>
-                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
-                                    UOM Name
-                                </th>
-                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
-                                    Created Date
-                                </th>
-                                <th class="px-stack-lg text-end py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider text-right">
-                                    Actions
-                                </th>
+                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Soh Id</th>
+                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Item Number</th>
+                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Item Description</th>
+                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Outlet</th>
+                                <th class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Qty</th>
+                                <th class="px-stack-lg text-end py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-outline-variant">
-                            <?php
-                            while ($row = mysqli_fetch_assoc($queryGetUom)) {
-                                echo "<tr>";
-                                echo "<td class='px-stack-lg py-4 text-on-surface-variant'>" . htmlspecialchars($row['uom_id']) . "</td>";
-                                echo "<td class='px-stack-lg py-4 text-on-surface-variant'>" . htmlspecialchars($row['uom_name']) . "</td>";
-                                echo "<td class='px-stack-lg py-4 text-on-surface-variant'>" . htmlspecialchars($row['created_at']) . "</td>";
-                                echo "<td class='px-stack-lg py-4 text-on-surface-variant text-right flex justify-end gap-2.5'>";
-                                echo "<button class='edit-btn text-primary hover:text-primary/80 cursor-pointer'>";
-                                echo "<span class='material-symbols-outlined !text-3xl'>edit</span>";
-                                echo "</button>";
-                                echo "<button class='delete-btn text-error hover:text-error/80 cursor-pointer'>";
-                                echo "<span class='material-symbols-outlined !text-3xl'>delete</span>";
-                                echo "</button>";
-                                echo "</td>";
-                                echo "</tr>";
-                            }
-                            ?>
+                            <?php while ($row = mysqli_fetch_assoc($getAllSoh)): ?>
+                                <tr data-item-id="<?= htmlspecialchars($row['item_id']) ?>" data-outlet-id="<?= htmlspecialchars($row['outlet_id']) ?>">
+                                    <td class="px-stack-lg py-4 text-on-surface-variant"><?= htmlspecialchars($row['soh_id']) ?></td>
+                                    <td class="px-stack-lg py-4 text-on-surface-variant"><?= htmlspecialchars($row['item_number']) ?></td>
+                                    <td class="px-stack-lg py-4 text-on-surface-variant"><?= htmlspecialchars($row['item_desc']) ?></td>
+                                    <td class="px-stack-lg py-4 text-on-surface-variant"><?= htmlspecialchars($row['outlet_name']) ?></td>
+                                    <td class="px-stack-lg py-4 text-on-surface-variant"><?= htmlspecialchars((string)(float)$row['qty']) ?></td>
+                                    <td class="px-stack-lg py-4 text-on-surface-variant text-right flex justify-end gap-2.5">
+                                        <button type="button" class="edit-btn text-primary hover:text-primary/80 cursor-pointer">
+                                            <span class="material-symbols-outlined !text-3xl">edit</span>
+                                        </button>
+                                        <button type="button" class="delete-btn text-error hover:text-error/80 cursor-pointer">
+                                            <span class="material-symbols-outlined !text-3xl">delete</span>
+                                        </button>
+                                    </td>
+                                </tr>
+                            <?php endwhile; ?>
                         </tbody>
                     </table>
                 </div>
 
-                <!-- Table Pagination/Footer -->
                 <div class="table-footer px-stack-lg py-4 flex items-center justify-between border-t border-outline-variant bg-surface-container-low rounded-b-xl">
                     <span class="text-body-sm text-on-surface-variant">Showing records</span>
                     <div class="flex items-center gap-1">
@@ -227,27 +223,26 @@ if (isset($_POST['deleteUom'])) {
                 </div>
             </div>
 
-            <!-- Informational Section -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
                 <div class="p-stack-lg rounded-xl bg-primary/5 border border-primary/10">
                     <span class="material-symbols-outlined text-primary mb-2">info</span>
                     <h4 class="font-bold text-primary mb-1">Standardization</h4>
                     <p class="text-body-sm text-on-secondary-container">
-                        Ensure standard units are defined to prevent confusion during stock counts and audit verifications.
+                        Keep all SoH entries consistent across outlets and items.
                     </p>
                 </div>
                 <div class="p-stack-lg rounded-xl bg-secondary-container/20 border border-secondary/10">
                     <span class="material-symbols-outlined text-secondary mb-2">history</span>
                     <h4 class="font-bold text-secondary mb-1">Audit Trail</h4>
                     <p class="text-body-sm text-on-secondary-container">
-                        Every modification to a UOM is recorded with a timestamp and system logs.
+                        Each SoH record connects item and outlet data for traceability.
                     </p>
                 </div>
                 <div class="p-stack-lg rounded-xl bg-tertiary-fixed-dim/20 border border-outline-variant">
                     <span class="material-symbols-outlined text-primary mb-2">link</span>
                     <h4 class="font-bold text-primary mb-1">Downstream Impact</h4>
                     <p class="text-body-sm text-on-secondary-container">
-                        Units of Measurement defined here are referenced across Item Master records and transaction logs.
+                        Accurate stock values support inventory and audit reporting.
                     </p>
                 </div>
             </div>
@@ -255,36 +250,56 @@ if (isset($_POST['deleteUom'])) {
     </section>
 </main>
 
-<!-- Edit Modal -->
 <div id="editModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-[rgba(0,0,0,0.4)] backdrop-blur-[2px]">
-    <div class="w-full max-w-md overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-xl">
-        <!-- Header -->
+    <div class="w-full max-w-2xl overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-xl">
         <div class="flex items-center justify-between border-b border-outline-variant bg-slate-50 px-6 py-4">
             <h3 class="flex items-center gap-2 text-[20px] font-bold text-primary">
                 <span class="material-symbols-outlined">edit</span>
-                Edit UOM
+                Edit Stock on Hand
             </h3>
-            <button class="close-modal text-on-surface-variant transition hover:text-primary cursor-pointer">
+            <button class="close-modal text-on-surface-variant transition hover:text-primary cursor-pointer" type="button">
                 <span class="material-symbols-outlined">close</span>
             </button>
         </div>
-        <!-- Body -->
         <form method="post" class="space-y-6 p-6">
-            <div class="space-y-1">
-                <label for="edit_uom_name" class="block text-[12px] font-semibold uppercase tracking-[1px] text-on-surface-variant">
-                    UOM Name
-                </label>
-                <input id="edit_uom_name" name="edit_uom_name" type="text"
-                    class="h-11 w-full rounded-lg border border-[#CBD5E1] px-4 transition focus:border-primary focus:ring-1 focus:ring-primary" required />
-                <input type="hidden" name="edit_uom_id" id="edit_uom_id" />
+            <input type="hidden" name="edit_soh_id" id="edit_soh_id" />
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                <div class="flex flex-col gap-1">
+                    <label for="edit_item_id" class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider">Item Number</label>
+                    <select id="edit_item_id" name="edit_item_id" required
+                        class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white outline-none text-slate-700 invalid:text-slate-400 cursor-pointer">
+                        <option value="" disabled hidden>Select Item Number</option>
+                        <?php foreach ($allItems as $item): ?>
+                            <option value="<?= htmlspecialchars($item['item_id']) ?>"><?= htmlspecialchars($item['item_number']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label for="edit_outlet_id" class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider">Outlet</label>
+                    <select id="edit_outlet_id" name="edit_outlet_id" required
+                        class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white outline-none text-slate-700 invalid:text-slate-400 cursor-pointer">
+                        <option value="" disabled hidden>Select Outlet</option>
+                        <?php foreach ($allOutlets as $outlet): ?>
+                            <option value="<?= htmlspecialchars($outlet['outlet_id']) ?>"><?= htmlspecialchars($outlet['outlet_name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label for="edit_item_desc" class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider">Item Description</label>
+                    <input id="edit_item_desc" name="edit_item_desc" type="text" disabled
+                        class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none cursor-not-allowed bg-surface-container-low text-on-surface-variant" />
+                </div>
+                <div class="flex flex-col gap-1 ">
+                    <label for="edit_qty_soh" class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider">Qty SoH</label>
+                    <input id="edit_qty_soh" name="edit_qty_soh" type="number" step="0.01" min="0" required
+                        class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none" />
+                </div>
             </div>
-
-            <!-- Footer -->
             <div class="flex justify-end gap-3 pt-2">
                 <button type="button" class="cursor-pointer close-modal rounded-lg px-6 py-2 font-semibold text-on-surface-variant transition hover:bg-surface-container-high">
                     Cancel
                 </button>
-                <button name="editUomName" type="submit"
+                <button name="editSoh" type="submit"
                     class="cursor-pointer rounded-lg bg-primary px-8 py-2 font-semibold text-white shadow-sm transition hover:bg-[#001f70]">
                     Save Changes
                 </button>
@@ -293,7 +308,6 @@ if (isset($_POST['deleteUom'])) {
     </div>
 </div>
 
-<!-- Delete Modal -->
 <div class="fixed inset-0 z-[100] hidden items-center justify-center p-margin-mobile modal-overlay backdrop-blur-[2px]" id="deleteModal">
     <div class="bg-surface-container-lowest w-full max-w-sm rounded-xl shadow-xl overflow-hidden border border-outline-variant">
         <div class="p-stack-lg flex flex-col items-center text-center">
@@ -301,19 +315,19 @@ if (isset($_POST['deleteUom'])) {
                 <span class="material-symbols-outlined text-error text-4xl">warning</span>
             </div>
             <h3 class="font-h2 text-body-lg font-bold text-on-surface mb-2">
-                Delete UOM?
+                Delete Stock on Hand?
             </h3>
             <p class="text-on-surface-variant text-body-sm">
-                Are you sure you want to delete
-                <span class="font-bold text-on-surface" id="deleteUomName">UOM Name</span>? This action cannot be undone and may affect downstream audit data.
+                Are you sure you want to delete this Stock on Hand record?
+                <span class="font-bold text-on-surface" id="deleteSohLabel"></span>
             </p>
         </div>
         <form method="post" class="px-stack-lg py-4 bg-slate-50 flex justify-center gap-stack-md border-t border-outline-variant">
-            <input type="hidden" name="delete_uom_id" id="delete_uom_id" />
+            <input type="hidden" name="delete_soh_id" id="delete_soh_id" />
             <button class="cursor-pointer close-modal px-6 py-2 rounded-lg font-bold text-on-surface-variant hover:bg-surface-container-high transition-colors" type="button">
                 Cancel
             </button>
-            <button class="cursor-pointer bg-error text-on-error px-8 py-2 rounded-lg font-bold hover:opacity-90 transition-opacity shadow-sm" type="submit" name="deleteUom">
+            <button class="cursor-pointer bg-error text-on-error px-8 py-2 rounded-lg font-bold hover:opacity-90 transition-opacity shadow-sm" type="submit" name="deleteSoh">
                 Delete
             </button>
         </form>
@@ -323,12 +337,17 @@ if (isset($_POST['deleteUom'])) {
 <script>
     const editModal = document.getElementById("editModal");
     const deleteModal = document.getElementById("deleteModal");
-    const editUomNameInput = document.getElementById("edit_uom_name");
-    const editUomIdInput = document.getElementById("edit_uom_id");
-    const deleteUomName = document.getElementById("deleteUomName");
-    const deleteUomIdInput = document.getElementById("delete_uom_id");
+    const deleteSohLabel = document.getElementById("deleteSohLabel");
+    const deleteSohIdInput = document.getElementById("delete_soh_id");
+    const editSohIdInput = document.getElementById("edit_soh_id");
+    const editItemSelect = document.getElementById("edit_item_id");
+    const editItemDesc = document.getElementById("edit_item_desc");
+    const editOutletSelect = document.getElementById("edit_outlet_id");
+    const editQtyInput = document.getElementById("edit_qty_soh");
     const itemNumberSelect = document.getElementById("input_item_number");
     const itemDescriptionInput = document.getElementById("input_item_description");
+    const sohTableBody = document.querySelector("#sohTable tbody");
+    const items = <?php echo json_encode($allItems, JSON_HEX_TAG); ?>;
 
     function openModal(modal) {
         modal.classList.remove("hidden");
@@ -342,30 +361,31 @@ if (isset($_POST['deleteUom'])) {
         document.body.classList.remove("overflow-hidden");
     }
 
-    document.querySelector("#uomTable tbody").addEventListener("click", function(e) {
+    sohTableBody.addEventListener("click", function(e) {
         const editBtn = e.target.closest(".edit-btn");
         const deleteBtn = e.target.closest(".delete-btn");
-
         if (!editBtn && !deleteBtn) return;
 
         const row = e.target.closest("tr");
+        const sohId = row.cells[0].textContent.trim();
+        const itemNumber = row.cells[1].textContent.trim();
+        const qty = row.cells[4].textContent.trim();
+        const itemId = row.dataset.itemId;
+        const outletId = row.dataset.outletId;
+        const itemDesc = row.cells[2].textContent.trim();
 
         if (editBtn) {
-            const uomId = row.cells[0].textContent.trim();
-            const uomName = row.cells[1].textContent.trim();
-
+            editSohIdInput.value = sohId;
+            editItemSelect.value = itemId;
+            editOutletSelect.value = outletId;
+            editItemDesc.value = itemDesc;
+            editQtyInput.value = qty;
             openModal(editModal);
-            editUomNameInput.value = uomName;
-            editUomIdInput.value = uomId;
         }
 
         if (deleteBtn) {
-            const uomId = row.cells[0].textContent.trim();
-            const uomName = row.cells[1].textContent.trim();
-
-            deleteUomName.textContent = uomName;
-            deleteUomIdInput.value = uomId;
-
+            deleteSohIdInput.value = sohId;
+            deleteSohLabel.textContent = `#${sohId} - ${itemNumber}`;
             openModal(deleteModal);
         }
     });
@@ -377,29 +397,27 @@ if (isset($_POST['deleteUom'])) {
         });
     });
 
-    const items = <?php echo json_encode($allItems); ?>;
-    console.log(items);
-
     itemNumberSelect.addEventListener("change", () => {
-        console.log(itemNumberSelect.value);
-        const selectedItem = items.find((item) => item.item_id === itemNumberSelect.value);
+        const selectedItem = items.find((item) => String(item.item_id) === String(itemNumberSelect.value));
         if (selectedItem) {
-            itemDescriptionInput.value = selectedItem.item_desc
-            itemDescriptionInput.classList.remove("bg-surface-container-low", "text-on-surface-variant")
+            itemDescriptionInput.value = selectedItem.item_desc;
         } else {
-            itemDescriptionInput.value = ""
-            itemDescriptionInput.classList.add("bg-surface-container-low", "text-on-surface-variant");
+            itemDescriptionInput.value = "";
         }
+    });
+    editItemSelect.addEventListener("change", () => {
+        const selectedItem = items.find((item) => String(item.item_id) === String(editItemSelect.value));
+        if (selectedItem) {
+            editItemDesc.value = selectedItem.item_desc;
+        } else {
+            editItemDesc.value = "";
+        }
+    });
 
-    })
-
-    // itemDescriptionInput.addEventListener("change", () => {
-    //     if (itemDescriptionInput.value === "") {
-    //         itemDescriptionInput.disabled = true;
-    //         console.log("disable");
-    //     } else {
-    //         itemDescriptionInput.disabled = false;
-    //         console.log("not disable");
-    //     }
-    // });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            closeModal(editModal);
+            closeModal(deleteModal);
+        }
+    });
 </script>

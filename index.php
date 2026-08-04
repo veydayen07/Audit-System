@@ -110,6 +110,12 @@ ob_start();
                 </a>
             </li>
             <li>
+                <a data-module="dataUsage" class="sidebar-link flex items-center gap-stack-sm p-stack-sm rounded-lg text-secondary hover:bg-secondary-container transition-colors" href="?page=dataUsage">
+                    <span class="material-symbols-outlined">data_table</span>
+                    Data Usage
+                </a>
+            </li>
+            <li>
                 <a class="flex items-center gap-stack-sm p-stack-sm rounded-lg text-secondary hover:bg-secondary-container transition-colors" href="?page=reports">
                     <span class="material-symbols-outlined">assessment</span>
                     Reports
@@ -173,6 +179,7 @@ ob_start();
                     'movement' => 'movement.php',
                     'soh' => 'soh.php',
                     'audit' => 'audit.php',
+                    'data-usage' => 'dataUsage.php',
                     'endBalance' => 'endBalance.php',
                     'reports' => 'reports.php',
                     'settings' => 'settings.php',
