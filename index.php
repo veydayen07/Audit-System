@@ -123,11 +123,11 @@ ob_start();
                 </a>
             </li>
             <li>
-                <a data-module="endBalance"
+                <a data-module="sales"
                     class="sidebar-link flex items-center gap-stack-sm p-stack-sm rounded-lg text-secondary hover:bg-secondary-container transition-colors"
-                    href="?page=endBalance">
+                    href="?page=sales">
                     <span class="material-symbols-outlined">account_balance</span>
-                    End Balance
+                    Sales
                 </a>
             </li>
             <li>
@@ -217,7 +217,7 @@ ob_start();
                     'soh' => './page/soh.php',
                     'audit' => './page/audit.php',
                     'dataUsage' => './page/dataUsage.php',
-                    'endBalance' => './page/endBalance.php',
+                    'sales' => './page/sales.php',
                     'reports' => './page/reports.php',
                     'settings' => './page/settings.php',
                     'support' => './page/support.php'
