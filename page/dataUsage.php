@@ -2,30 +2,39 @@
 include 'connection.php';
 
 // Fetch data_usage with related metadata
-$getAllDataUsage = mysqli_query($conn, "SELECT d.du_id, d.item_id, d.outlet_id, d.uom_id, m.item_number, m.item_desc, u.uom_name, d.qty, o.outlet_name, d.usage_date
-FROM data_usage as d
-LEFT JOIN master_item as m ON d.item_id = m.item_id
-LEFT JOIN outlet as o ON d.outlet_id = o.outlet_id
-LEFT JOIN uom as u ON d.uom_id = u.uom_id
-ORDER BY d.du_id DESC");
+$getAllDataUsage = mysqli_query($conn, "SELECT
+    du.du_id,
+    du.item_id   AS item_id,
+    du.outlet_id AS outlet_id,
+    mi.item_number,
+    mi.item_desc,
+    u.uom_name,
+    du.qty,
+    o.outlet_name,
+    du.usage_date
+FROM data_usage AS du
+LEFT JOIN master_item AS mi
+    ON du.item_id = mi.item_id
+LEFT JOIN uom AS u
+    ON mi.base_uom_id = u.uom_id
+LEFT JOIN outlet AS o
+    ON du.outlet_id = o.outlet_id
+ORDER BY du.du_id DESC");
 
-$getAllItem = mysqli_query($conn, "SELECT item_id, item_number, item_desc FROM master_item ORDER BY item_number");
+$getAllItem = mysqli_query($conn, "SELECT mi.item_id, mi.item_number, mi.item_desc, u.uom_name AS base_uom_name FROM master_item mi LEFT JOIN uom u ON mi.base_uom_id = u.uom_id ORDER BY mi.item_number");
 $getAllOutlet = mysqli_query($conn, "SELECT outlet_id, outlet_name FROM outlet ORDER BY outlet_name");
-$getAllUoM = mysqli_query($conn, "SELECT uom_id, uom_name FROM uom ORDER BY uom_name");
 
 $allItems = mysqli_fetch_all($getAllItem, MYSQLI_ASSOC);
 $allOutlets = mysqli_fetch_all($getAllOutlet, MYSQLI_ASSOC);
-$allUoMs = mysqli_fetch_all($getAllUoM, MYSQLI_ASSOC);
 
 // Add Data Usage
 if (isset($_POST['addDataUsage'])) {
     $item_id    = mysqli_real_escape_string($conn, $_POST['input_item_number']);
-    $uom_id     = mysqli_real_escape_string($conn, $_POST['input_uom']);
     $outlet_id  = mysqli_real_escape_string($conn, $_POST['input_outlet']);
     $qty        = mysqli_real_escape_string($conn, $_POST['input_qty_usage']);
     $usage_date = mysqli_real_escape_string($conn, $_POST['input_usage_date']);
 
-    $query = mysqli_query($conn, "INSERT INTO data_usage (item_id, uom_id, outlet_id, qty, usage_date) VALUES ('$item_id', '$uom_id', '$outlet_id', '$qty', '$usage_date')");
+    $query = mysqli_query($conn, "INSERT INTO data_usage (item_id, outlet_id, qty, usage_date) VALUES ('$item_id', '$outlet_id', '$qty', '$usage_date')");
 
     if ($query) {
         header("Location: ?page=dataUsage&status=success");
@@ -39,12 +48,11 @@ if (isset($_POST['addDataUsage'])) {
 if (isset($_POST['editDataUsage'])) {
     $du_id      = mysqli_real_escape_string($conn, $_POST['edit_du_id']);
     $item_id    = mysqli_real_escape_string($conn, $_POST['edit_item_id']);
-    $uom_id     = mysqli_real_escape_string($conn, $_POST['edit_uom_id']);
     $outlet_id  = mysqli_real_escape_string($conn, $_POST['edit_outlet_id']);
     $qty        = mysqli_real_escape_string($conn, $_POST['edit_qty_usage']);
     $usage_date = mysqli_real_escape_string($conn, $_POST['edit_usage_date']);
 
-    $query = mysqli_query($conn, "UPDATE data_usage SET item_id='$item_id', uom_id='$uom_id', outlet_id='$outlet_id', qty='$qty', usage_date='$usage_date' WHERE du_id='$du_id'");
+    $query = mysqli_query($conn, "UPDATE data_usage SET item_id='$item_id', outlet_id='$outlet_id', qty='$qty', usage_date='$usage_date' WHERE du_id='$du_id'");
 
     if ($query) {
         header("Location: ?page=dataUsage&status=success");
@@ -76,19 +84,19 @@ if (isset($_POST['deleteDataUsage'])) {
         <div class="max-w-container-max mx-auto space-y-gutter">
             <!-- Page Title & Meta -->
             <div>
-                <h2 class="font-h1 text-h1 text-primary">Master Item</h2>
+                <h2 class="font-h1 text-h1 text-primary">Data Usage</h2>
                 <p class="font-body-md text-on-surface-variant mt-unit">
-                    Manage master item records and their associated details.
+                    Manage data usage records and their associated details.
                 </p>
             </div>
 
-            <!-- New Master Item Registration Card -->
+            <!-- New Data Usage Registration Card -->
             <div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
                 <div class="px-stack-lg py-stack-md border-b border-outline-variant bg-slate-50">
                     <h3 class="font-h2 text-body-lg font-bold text-primary flex items-center gap-2">
                         <span class="material-symbols-outlined text-primary"
                             style="font-variation-settings: 'FILL' 1">add_circle</span>
-                        New Master Item Registration
+                        New Data Usage
                     </h3>
                 </div>
                 <div class="p-stack-lg">
@@ -137,16 +145,11 @@ if (isset($_POST['deleteDataUsage'])) {
                                         for="input_uom">
                                         UoM
                                     </label>
-                                    <select
-                                        class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all bg-white outline-none text-slate-700 invalid:text-slate-400 cursor-pointer"
-                                        id="input_uom" name="input_uom" required>
-                                        <option value="" disabled selected hidden>Select UoM</option>
-                                        <?php foreach ($allUoMs as $uomRow): ?>
-                                        <option value="<?= htmlspecialchars($uomRow['uom_id']) ?>"
-                                            class="text-slate-700"><?= htmlspecialchars($uomRow['uom_name']) ?>
-                                        </option>
-                                        <?php endforeach; ?>
-                                    </select>
+                                    <input
+                                        class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md transition-all placeholder:text-slate-400 outline-none bg-surface-container-low text-on-surface-variant cursor-not-allowed"
+                                        id="input_uom" name="input_uom"
+                                        placeholder="Auto-fill UoM based on item" type="text"
+                                        disabled readonly value="" />
                                 </div>
                                 <div class="flex flex-col gap-1">
                                     <label
@@ -216,7 +219,7 @@ if (isset($_POST['deleteDataUsage'])) {
                     <h3 class="font-h2 text-body-lg font-bold text-primary flex items-center gap-2">
                         <span class="material-symbols-outlined text-primary"
                             style="font-variation-settings: 'FILL' 1">Inventory_2</span>
-                        Existing Master Item Records
+                        Existing Data Usage Records
                     </h3>
                 </div>
                 <!-- Pastikan div pembungkus memiliki lebar maksimal sesuai parent-nya (w-full) -->
@@ -259,7 +262,6 @@ if (isset($_POST['deleteDataUsage'])) {
                             <?php while ($row = mysqli_fetch_assoc($getAllDataUsage)): ?>
                             <tr data-id="<?= htmlspecialchars($row['du_id']) ?>"
                                 data-item-id="<?= htmlspecialchars($row['item_id']) ?>"
-                                data-uom-id="<?= htmlspecialchars($row['uom_id']) ?>"
                                 data-outlet-id="<?= htmlspecialchars($row['outlet_id']) ?>"
                                 data-qty="<?= htmlspecialchars($row['qty']) ?>"
                                 data-usage-date="<?= htmlspecialchars($row['usage_date']) ?>"
@@ -371,16 +373,18 @@ if (isset($_POST['deleteDataUsage'])) {
                     </select>
                 </div>
                 <div class="flex flex-col gap-1">
+                    <label for="edit_item_description"
+                        class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider">Item Description</label>
+                    <input id="edit_item_description" name="edit_item_description" type="text"
+                        class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md bg-surface-container-low text-on-surface-variant cursor-not-allowed"
+                        placeholder="Auto-fill item description based on item" disabled readonly />
+                </div>
+                <div class="flex flex-col gap-1">
                     <label for="edit_uom_id"
                         class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider">UoM</label>
-                    <select id="edit_uom_id" name="edit_uom_id" required
-                        class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md">
-                        <option value="" disabled hidden>Select UoM</option>
-                        <?php foreach ($allUoMs as $uomRow): ?>
-                        <option value="<?= htmlspecialchars($uomRow['uom_id']) ?>">
-                            <?= htmlspecialchars($uomRow['uom_name']) ?></option>
-                        <?php endforeach; ?>
-                    </select>
+                    <input id="edit_uom_id" name="edit_uom_id" type="text"
+                        class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md bg-surface-container-low text-on-surface-variant cursor-not-allowed"
+                        placeholder="Auto-fill UoM based on item" disabled readonly />
                 </div>
                 <div class="flex flex-col gap-1">
                     <label for="edit_qty_usage"
@@ -453,12 +457,14 @@ const deleteUsageName = document.getElementById("deleteUsageName");
 const deleteDuIdInput = document.getElementById("delete_du_id");
 const editDuIdInput = document.getElementById("edit_du_id");
 const editItemSelect = document.getElementById("edit_item_id");
-const editUomSelect = document.getElementById("edit_uom_id");
+const editItemDescInput = document.getElementById("edit_item_description");
+const editUomInput = document.getElementById("edit_uom_id");
 const editOutletSelect = document.getElementById("edit_outlet_id");
 const editQtyInput = document.getElementById("edit_qty_usage");
 const editUsageDate = document.getElementById("edit_usage_date");
 const itemNumberSelect = document.getElementById("input_item_number");
 const itemDescriptionInput = document.getElementById("input_item_description");
+const itemUomInput = document.getElementById("input_uom");
 const dataUsageTbody = document.querySelector("#dataUsageTable tbody");
 const items = <?php echo json_encode($allItems, JSON_HEX_TAG); ?>;
 
@@ -482,7 +488,6 @@ dataUsageTbody.addEventListener("click", function(e) {
     const row = e.target.closest("tr");
     const duId = row.dataset.id;
     const itemId = row.dataset.itemId;
-    const uomId = row.dataset.uomId;
     const outletId = row.dataset.outletId;
     const qty = row.dataset.qty;
     const usageDate = row.dataset.usageDate;
@@ -491,7 +496,10 @@ dataUsageTbody.addEventListener("click", function(e) {
     if (editBtn) {
         editDuIdInput.value = duId;
         editItemSelect.value = itemId || "";
-        editUomSelect.value = uomId || "";
+        // Autofill Description & UoM dari data item
+        const selectedItem = items.find((item) => String(item.item_id) === String(itemId));
+        editItemDescInput.value = selectedItem ? selectedItem.item_desc : "";
+        editUomInput.value = selectedItem ? selectedItem.base_uom_name : "";
         editOutletSelect.value = outletId || "";
         editQtyInput.value = qty || "";
         editUsageDate.value = usageDate || "";
@@ -505,6 +513,13 @@ dataUsageTbody.addEventListener("click", function(e) {
     }
 });
 
+// Autofill Item Description & UoM saat item berubah di edit modal
+editItemSelect.addEventListener("change", () => {
+    const selectedItem = items.find((item) => String(item.item_id) === String(editItemSelect.value));
+    editItemDescInput.value = selectedItem ? selectedItem.item_desc : "";
+    editUomInput.value = selectedItem ? selectedItem.base_uom_name : "";
+});
+
 document.querySelectorAll(".close-modal").forEach(button => {
     button.addEventListener("click", function() {
         closeModal(editModal);
@@ -512,14 +527,17 @@ document.querySelectorAll(".close-modal").forEach(button => {
     });
 });
 
+// Autofill Item Description & UoM saat item dipilih di form Add
 itemNumberSelect.addEventListener("change", () => {
     const selectedItem = items.find((item) => String(item.item_id) === String(itemNumberSelect.value));
     if (selectedItem) {
         itemDescriptionInput.value = selectedItem.item_desc;
-        itemDescriptionInput.classList.remove("bg-surface-container-low", "text-on-surface-variant")
+        itemDescriptionInput.classList.remove("bg-surface-container-low", "text-on-surface-variant");
+        itemUomInput.value = selectedItem.base_uom_name;
     } else {
         itemDescriptionInput.value = "";
-        itemDescriptionInput.classList.add("bg-surface-container-low", "text-on-surface-variant")
+        itemDescriptionInput.classList.add("bg-surface-container-low", "text-on-surface-variant");
+        itemUomInput.value = "";
     }
 });
 
