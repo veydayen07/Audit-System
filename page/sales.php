@@ -313,6 +313,10 @@ if (isset($_POST['deleteSales'])) {
     const salesTableBody = document.querySelector("#salesTable tbody");
     const items = <?php echo json_encode($allItems, JSON_HEX_TAG); ?>;
 
+    const quantityInput = document.getElementById("input_quantity");
+    const unitPriceInput = document.getElementById("input_unit_price");
+    const extendedPriceInput = document.getElementById("extended_price");
+
     function openModal(modal) {
         modal.classList.remove("hidden");
         modal.classList.add("flex");
@@ -324,6 +328,15 @@ if (isset($_POST['deleteSales'])) {
         modal.classList.add("hidden");
         document.body.classList.remove("overflow-hidden");
     }
+
+    function recalculateExtendedPrice() {
+        const qty = parseFloat(quantityInput.value) || 0;
+        const price = parseFloat(unitPriceInput.value) || 0;
+        extendedPriceInput.value = (qty * price).toFixed(2);
+    }
+
+    quantityInput.addEventListener("input", recalculateExtendedPrice);
+    unitPriceInput.addEventListener("input", recalculateExtendedPrice);
 
     salesTableBody.addEventListener("click", function(e) {
         const deleteBtn = e.target.closest(".delete-btn");

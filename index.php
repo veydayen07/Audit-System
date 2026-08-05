@@ -91,11 +91,11 @@ ob_start();
                 </ul>
             </li>
             <li>
-                <a data-module="transaction"
+                <a data-module="receiving"
                     class="sidebar-link flex items-center gap-stack-sm p-stack-sm rounded-lg text-secondary hover:bg-secondary-container transition-colors"
-                    href="?page=transaction">
+                    href="?page=receiving">
                     <span class="material-symbols-outlined">swap_horiz</span>
-                    Transaction
+                    Receiving
                 </a>
             </li>
             <li>
@@ -212,7 +212,7 @@ ob_start();
                     'itemClass' => './page/itemClass.php',
                     'outlets' => './page/outlets.php',
                     'uom' => './page/uom.php',
-                    'transaction' => './page/transaction.php',
+                    'receiving' => './page/receiving.php',
                     'movement' => './page/movement.php',
                     'soh' => './page/soh.php',
                     'audit' => './page/audit.php',
