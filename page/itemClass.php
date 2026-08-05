@@ -1,60 +1,41 @@
 <?php
 include 'connection.php';
-$queryGetClass = mysqli_query($conn, "SELECT * FROM item_class");
+
+$queryGetClass = dbQuery($conn, "SELECT * FROM item_class");
+
 if (isset($_POST['addClass'])) {
-    // echo "Form submitted!";
-    $itemclass_name = $_POST['inputClass'];
+    $itemclass_name = getInput($conn, 'inputClass');
+    $currentPage    = getCurrentPage('itemClass');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "INSERT INTO item_class (itemclass_name)
-         VALUES ('$itemclass_name')"
+        "INSERT INTO item_class (itemclass_name) VALUES ('$itemclass_name')",
+        $currentPage
     );
-
-    if ($query) {
-        $currentPage = isset($_GET['page']) ? $_GET['page'] : 'itemClass';
-        header("Location: ?page=$currentPage&status=success");
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 
 if (isset($_POST['editClass'])) {
-    $itemclass_id = $_POST['edit_class_id'];
-    $itemclass_name = $_POST['edit_class_name'];
+    $itemclass_id   = getInput($conn, 'edit_class_id');
+    $itemclass_name = getInput($conn, 'edit_class_name');
+    $currentPage    = getCurrentPage('itemClass');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "UPDATE item_class SET itemclass_name='$itemclass_name' WHERE itemclass_id='$itemclass_id'"
+        "UPDATE item_class SET itemclass_name='$itemclass_name' WHERE itemclass_id='$itemclass_id'",
+        $currentPage
     );
-
-    if ($query) {
-        $currentPage = isset($_GET['page']) ? $_GET['page'] : 'itemClass';
-        header("Location: ?page=$currentPage&status=success");
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
-    // echo "<script>alert('Edit functionality is currently disabled for safety reasons.');</script>";
 }
 
 if (isset($_POST['deleteClass'])) {
-    $itemclass_id = $_POST['delete_class_id'];
+    $itemclass_id = getInput($conn, 'delete_class_id');
+    $currentPage  = getCurrentPage('itemClass');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "DELETE FROM item_class WHERE itemclass_id='$itemclass_id'"
+        "DELETE FROM item_class WHERE itemclass_id='$itemclass_id'",
+        $currentPage
     );
-
-    if ($query) {
-        $currentPage = isset($_GET['page']) ? $_GET['page'] : 'itemClass';
-        header("Location: ?page=$currentPage&status=success");
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
-    // echo "<script>alert('Delete functionality is currently disabled for safety reasons.');</script>";
 }
-
-
 ?>
 
 <main class="flex-1 flex flex-col overflow-hidden">
@@ -384,23 +365,7 @@ if (isset($_POST['deleteClass'])) {
     const deleteClassName = document.getElementById("deleteClassName");
     const deleteClassIdInput = document.getElementById("delete_class_id");
 
-
-    function openModal(modal) {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-
-        document.body.classList.add("overflow-hidden");
-    }
-
-    function closeModal(modal) {
-        modal.classList.remove("flex");
-        modal.classList.add("hidden");
-
-        document.body.classList.remove("overflow-hidden");
-    }
-
     document.querySelector("#itemTable tbody").addEventListener("click", function(e) {
-
         const editBtn = e.target.closest(".edit-btn");
         const deleteBtn = e.target.closest(".delete-btn");
 
@@ -409,42 +374,24 @@ if (isset($_POST['deleteClass'])) {
         const row = e.target.closest("tr");
 
         if (editBtn) {
-
-            // Ambil data dari row
             const classId = row.cells[0].textContent.trim();
             const className = row.cells[1].textContent.trim();
 
-            console.log(classId);
-            console.log(className);
-
-            // Nanti isi input modal di sini
-
-            openModal(editModal);
             editClassNameInput.value = className;
             editClassIdInput.value = classId;
+            openModal(editModal);
         }
 
         if (deleteBtn) {
-
-            const className = row.cells[1].textContent.trim();
             const classId = row.cells[0].textContent.trim();
+            const className = row.cells[1].textContent.trim();
 
             deleteClassName.textContent = className;
             deleteClassIdInput.value = classId;
-
             openModal(deleteModal);
-
         }
-
     });
-    document.querySelectorAll(".close-modal").forEach(button => {
 
-        button.addEventListener("click", function() {
-
-            closeModal(editModal);
-            closeModal(deleteModal);
-
-        });
-
-    });
-</script>
+    setupCloseModalButtons([editModal, deleteModal]);
+    setupEscapeKey([editModal, deleteModal]);
+</script>

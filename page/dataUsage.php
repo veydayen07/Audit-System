@@ -2,7 +2,7 @@
 include 'connection.php';
 
 // Fetch data_usage with related metadata
-$getAllDataUsage = mysqli_query($conn, "SELECT
+$getAllDataUsage = dbQuery($conn, "SELECT
     du.du_id,
     du.item_id   AS item_id,
     du.outlet_id AS outlet_id,
@@ -21,59 +21,50 @@ LEFT JOIN outlet AS o
     ON du.outlet_id = o.outlet_id
 ORDER BY du.du_id DESC");
 
-$getAllItem = mysqli_query($conn, "SELECT mi.item_id, mi.item_number, mi.item_desc, u.uom_name AS base_uom_name FROM master_item mi LEFT JOIN uom u ON mi.base_uom_id = u.uom_id ORDER BY mi.item_number");
-$getAllOutlet = mysqli_query($conn, "SELECT outlet_id, outlet_name FROM outlet ORDER BY outlet_name");
+$getAllItem   = dbQuery($conn, "SELECT mi.item_id, mi.item_number, mi.item_desc, u.uom_name AS base_uom_name FROM master_item mi LEFT JOIN uom u ON mi.base_uom_id = u.uom_id ORDER BY mi.item_number");
+$getAllOutlet = dbQuery($conn, "SELECT outlet_id, outlet_name FROM outlet ORDER BY outlet_name");
 
-$allItems = mysqli_fetch_all($getAllItem, MYSQLI_ASSOC);
+$allItems   = mysqli_fetch_all($getAllItem, MYSQLI_ASSOC);
 $allOutlets = mysqli_fetch_all($getAllOutlet, MYSQLI_ASSOC);
 
 // Add Data Usage
 if (isset($_POST['addDataUsage'])) {
-    $item_id    = mysqli_real_escape_string($conn, $_POST['input_item_number']);
-    $outlet_id  = mysqli_real_escape_string($conn, $_POST['input_outlet']);
-    $qty        = mysqli_real_escape_string($conn, $_POST['input_qty_usage']);
-    $usage_date = mysqli_real_escape_string($conn, $_POST['input_usage_date']);
+    $item_id    = getInput($conn, 'input_item_number');
+    $outlet_id  = getInput($conn, 'input_outlet');
+    $qty        = getInput($conn, 'input_qty_usage');
+    $usage_date = getInput($conn, 'input_usage_date');
 
-    $query = mysqli_query($conn, "INSERT INTO data_usage (item_id, outlet_id, qty, usage_date) VALUES ('$item_id', '$outlet_id', '$qty', '$usage_date')");
-
-    if ($query) {
-        header("Location: ?page=dataUsage&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
+    dbExecuteAndRedirect(
+        $conn,
+        "INSERT INTO data_usage (item_id, outlet_id, qty, usage_date) VALUES ('$item_id', '$outlet_id', '$qty', '$usage_date')",
+        'dataUsage'
+    );
 }
 
 // Edit Data Usage
 if (isset($_POST['editDataUsage'])) {
-    $du_id      = mysqli_real_escape_string($conn, $_POST['edit_du_id']);
-    $item_id    = mysqli_real_escape_string($conn, $_POST['edit_item_id']);
-    $outlet_id  = mysqli_real_escape_string($conn, $_POST['edit_outlet_id']);
-    $qty        = mysqli_real_escape_string($conn, $_POST['edit_qty_usage']);
-    $usage_date = mysqli_real_escape_string($conn, $_POST['edit_usage_date']);
+    $du_id      = getInput($conn, 'edit_du_id');
+    $item_id    = getInput($conn, 'edit_item_id');
+    $outlet_id  = getInput($conn, 'edit_outlet_id');
+    $qty        = getInput($conn, 'edit_qty_usage');
+    $usage_date = getInput($conn, 'edit_usage_date');
 
-    $query = mysqli_query($conn, "UPDATE data_usage SET item_id='$item_id', outlet_id='$outlet_id', qty='$qty', usage_date='$usage_date' WHERE du_id='$du_id'");
-
-    if ($query) {
-        header("Location: ?page=dataUsage&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
+    dbExecuteAndRedirect(
+        $conn,
+        "UPDATE data_usage SET item_id='$item_id', outlet_id='$outlet_id', qty='$qty', usage_date='$usage_date' WHERE du_id='$du_id'",
+        'dataUsage'
+    );
 }
 
 // Delete Data Usage
 if (isset($_POST['deleteDataUsage'])) {
-    $du_id = mysqli_real_escape_string($conn, $_POST['delete_du_id']);
+    $du_id = getInput($conn, 'delete_du_id');
 
-    $query = mysqli_query($conn, "DELETE FROM data_usage WHERE du_id='$du_id'");
-
-    if ($query) {
-        header("Location: ?page=dataUsage&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
+    dbExecuteAndRedirect(
+        $conn,
+        "DELETE FROM data_usage WHERE du_id='$du_id'",
+        'dataUsage'
+    );
 }
 ?>
 
@@ -468,18 +459,6 @@ const itemUomInput = document.getElementById("input_uom");
 const dataUsageTbody = document.querySelector("#dataUsageTable tbody");
 const items = <?php echo json_encode($allItems, JSON_HEX_TAG); ?>;
 
-function openModal(modal) {
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
-    document.body.classList.add("overflow-hidden");
-}
-
-function closeModal(modal) {
-    modal.classList.remove("flex");
-    modal.classList.add("hidden");
-    document.body.classList.remove("overflow-hidden");
-}
-
 dataUsageTbody.addEventListener("click", function(e) {
     const editBtn = e.target.closest(".edit-btn");
     const deleteBtn = e.target.closest(".delete-btn");
@@ -496,10 +475,7 @@ dataUsageTbody.addEventListener("click", function(e) {
     if (editBtn) {
         editDuIdInput.value = duId;
         editItemSelect.value = itemId || "";
-        // Autofill Description & UoM dari data item
-        const selectedItem = items.find((item) => String(item.item_id) === String(itemId));
-        editItemDescInput.value = selectedItem ? selectedItem.item_desc : "";
-        editUomInput.value = selectedItem ? selectedItem.base_uom_name : "";
+        autofillItemFields(items, itemId, editItemDescInput, editUomInput);
         editOutletSelect.value = outletId || "";
         editQtyInput.value = qty || "";
         editUsageDate.value = usageDate || "";
@@ -515,21 +491,12 @@ dataUsageTbody.addEventListener("click", function(e) {
 
 // Autofill Item Description & UoM saat item berubah di edit modal
 editItemSelect.addEventListener("change", () => {
-    const selectedItem = items.find((item) => String(item.item_id) === String(editItemSelect.value));
-    editItemDescInput.value = selectedItem ? selectedItem.item_desc : "";
-    editUomInput.value = selectedItem ? selectedItem.base_uom_name : "";
-});
-
-document.querySelectorAll(".close-modal").forEach(button => {
-    button.addEventListener("click", function() {
-        closeModal(editModal);
-        closeModal(deleteModal);
-    });
+    autofillItemFields(items, editItemSelect.value, editItemDescInput, editUomInput);
 });
 
 // Autofill Item Description & UoM saat item dipilih di form Add
 itemNumberSelect.addEventListener("change", () => {
-    const selectedItem = items.find((item) => String(item.item_id) === String(itemNumberSelect.value));
+    const selectedItem = findItemById(items, itemNumberSelect.value);
     if (selectedItem) {
         itemDescriptionInput.value = selectedItem.item_desc;
         itemDescriptionInput.classList.remove("bg-surface-container-low", "text-on-surface-variant");
@@ -541,10 +508,6 @@ itemNumberSelect.addEventListener("change", () => {
     }
 });
 
-document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-        closeModal(editModal);
-        closeModal(deleteModal);
-    }
-});
+setupCloseModalButtons([editModal, deleteModal]);
+setupEscapeKey([editModal, deleteModal]);
 </script>

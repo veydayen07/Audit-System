@@ -1,7 +1,7 @@
 <?php
 include 'connection.php';
 
-$getMasterItem = mysqli_query(
+$getMasterItem = dbQuery(
     $conn,
     "SELECT
         m.item_id,
@@ -35,27 +35,21 @@ $getMasterItem = mysqli_query(
     ORDER BY m.created_at DESC"
 );
 
-function redirectSamePage()
-{
-    $currentPage = isset($_GET['page']) ? $_GET['page'] : 'masterItem';
-    header("Location: ?page=$currentPage&status=success");
-    exit;
-}
-
 if (isset($_POST['addMasterItem'])) {
-    $item_number = mysqli_real_escape_string($conn, trim($_POST['input_item_number']));
-    $item_desc = mysqli_real_escape_string($conn, trim($_POST['input_item_description']));
-    $itemclass_id = (int) $_POST['input_item_class'];
-    $base_uom_id = (int) $_POST['input_uom'];
-    $purch_uom_id = (int) $_POST['input_purchase_uom'];
-    $qty_purch_uom = (int) $_POST['input_qty_uom'];
-    $standart_cost = mysqli_real_escape_string($conn, str_replace(',', '', trim($_POST['input_standard_cost'])));
-    $current_cost = mysqli_real_escape_string($conn, str_replace(',', '', trim($_POST['input_current_cost'])));
-    $price_list = mysqli_real_escape_string($conn, str_replace(',', '', trim($_POST['input_price_list'])));
+    $item_number      = getInput($conn, 'input_item_number');
+    $item_desc        = getInput($conn, 'input_item_description');
+    $itemclass_id     = (int) $_POST['input_item_class'];
+    $base_uom_id      = (int) $_POST['input_uom'];
+    $purch_uom_id     = (int) $_POST['input_purchase_uom'];
+    $qty_purch_uom    = (int) $_POST['input_qty_uom'];
+    $standart_cost    = mysqli_real_escape_string($conn, str_replace(',', '', trim($_POST['input_standard_cost'])));
+    $current_cost     = mysqli_real_escape_string($conn, str_replace(',', '', trim($_POST['input_current_cost'])));
+    $price_list       = mysqli_real_escape_string($conn, str_replace(',', '', trim($_POST['input_price_list'])));
     $item_category_id = (int) $_POST['input_item_category'];
-    $outlet_id = (int) $_POST['input_outlet'];
+    $outlet_id        = (int) $_POST['input_outlet'];
+    $currentPage      = getCurrentPage('masterItem');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
         "INSERT INTO master_item (
             item_number, item_desc, itemclass_id, 
@@ -65,31 +59,27 @@ if (isset($_POST['addMasterItem'])) {
             '$item_number', '$item_desc', $itemclass_id, 
             $base_uom_id, $purch_uom_id, '$standart_cost', '$current_cost',
             $qty_purch_uom, '$price_list', $item_category_id, $outlet_id
-        )"
+        )",
+        $currentPage
     );
-
-    if ($query) {
-        redirectSamePage();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 
 if (isset($_POST['editMasterItem'])) {
-    $item_id = (int) $_POST['edit_item_id'];
-    $item_number = mysqli_real_escape_string($conn, trim($_POST['edit_item_number']));
-    $item_desc = mysqli_real_escape_string($conn, trim($_POST['edit_item_description']));
-    $itemclass_id = (int) $_POST['edit_item_class'];
-    $base_uom_id = (int) $_POST['edit_base_uom'];
-    $purch_uom_id = (int) $_POST['edit_purchase_uom'];
-    $qty_purch_uom = (int) $_POST['edit_qty_uom'];
-    $standart_cost = mysqli_real_escape_string($conn, str_replace(',', '', trim($_POST['edit_standard_cost'])));
-    $current_cost = mysqli_real_escape_string($conn, str_replace(',', '', trim($_POST['edit_current_cost'])));
-    $price_list = mysqli_real_escape_string($conn, str_replace(',', '', trim($_POST['edit_price_list'])));
+    $item_id          = (int) $_POST['edit_item_id'];
+    $item_number      = getInput($conn, 'edit_item_number');
+    $item_desc        = getInput($conn, 'edit_item_description');
+    $itemclass_id     = (int) $_POST['edit_item_class'];
+    $base_uom_id      = (int) $_POST['edit_base_uom'];
+    $purch_uom_id     = (int) $_POST['edit_purchase_uom'];
+    $qty_purch_uom    = (int) $_POST['edit_qty_uom'];
+    $standart_cost    = mysqli_real_escape_string($conn, str_replace(',', '', trim($_POST['edit_standard_cost'])));
+    $current_cost     = mysqli_real_escape_string($conn, str_replace(',', '', trim($_POST['edit_current_cost'])));
+    $price_list       = mysqli_real_escape_string($conn, str_replace(',', '', trim($_POST['edit_price_list'])));
     $item_category_id = (int) $_POST['edit_item_category'];
-    $outlet_id = (int) $_POST['edit_outlet'];
+    $outlet_id        = (int) $_POST['edit_outlet'];
+    $currentPage      = getCurrentPage('masterItem');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
         "UPDATE master_item SET
             item_number='$item_number',
@@ -103,52 +93,45 @@ if (isset($_POST['editMasterItem'])) {
             price_list='$price_list',
             item_category_id=$item_category_id,
             outlet_id=$outlet_id
-        WHERE item_id=$item_id"
+        WHERE item_id=$item_id",
+        $currentPage
     );
-
-    if ($query) {
-        redirectSamePage();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 
 if (isset($_POST['deleteMasterItem'])) {
-    $item_id = (int) $_POST['delete_item_id'];
-    $query = mysqli_query($conn, "DELETE FROM master_item WHERE item_id=$item_id");
+    $item_id     = (int) $_POST['delete_item_id'];
+    $currentPage = getCurrentPage('masterItem');
 
-    if ($query) {
-        redirectSamePage();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
+    dbExecuteAndRedirect(
+        $conn,
+        "DELETE FROM master_item WHERE item_id=$item_id",
+        $currentPage
+    );
 }
 
 $itemClasses = [];
-$result = mysqli_query($conn, "SELECT itemclass_id, itemclass_name FROM item_class ORDER BY itemclass_name");
+$result = dbQuery($conn, "SELECT itemclass_id, itemclass_name FROM item_class ORDER BY itemclass_name");
 while ($row = mysqli_fetch_assoc($result)) {
     $itemClasses[] = $row;
 }
 
 $uomList = [];
-$result = mysqli_query($conn, "SELECT uom_id, uom_name FROM uom ORDER BY uom_name");
+$result = dbQuery($conn, "SELECT uom_id, uom_name FROM uom ORDER BY uom_name");
 while ($row = mysqli_fetch_assoc($result)) {
     $uomList[] = $row;
 }
 
 $itemCategories = [];
-$result = mysqli_query($conn, "SELECT item_category_id, item_category_name FROM item_category ORDER BY item_category_name");
+$result = dbQuery($conn, "SELECT item_category_id, item_category_name FROM item_category ORDER BY item_category_name");
 while ($row = mysqli_fetch_assoc($result)) {
     $itemCategories[] = $row;
 }
 
 $outlets = [];
-$result = mysqli_query($conn, "SELECT outlet_id, outlet_name FROM outlet ORDER BY outlet_name");
+$result = dbQuery($conn, "SELECT outlet_id, outlet_name FROM outlet ORDER BY outlet_name");
 while ($row = mysqli_fetch_assoc($result)) {
     $outlets[] = $row;
 }
-
-
 ?>
 
 
@@ -719,18 +702,6 @@ const editPriceListInput = document.getElementById("edit_price_list");
 const editItemCategorySelect = document.getElementById("edit_item_category");
 const editOutletSelect = document.getElementById("edit_outlet");
 
-function openModal(modal) {
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
-    document.body.classList.add("overflow-hidden");
-}
-
-function closeModal(modal) {
-    modal.classList.remove("flex");
-    modal.classList.add("hidden");
-    document.body.classList.remove("overflow-hidden");
-}
-
 document.querySelector("#uomTable tbody").addEventListener("click", function(e) {
     const editBtn = e.target.closest(".edit-btn");
     const deleteBtn = e.target.closest(".delete-btn");
@@ -750,8 +721,6 @@ document.querySelector("#uomTable tbody").addEventListener("click", function(e) 
     const standardCost = row.cells[12].textContent.trim();
     const currentCost = row.cells[13].textContent.trim();
     const priceList = row.cells[14].textContent.trim();
-    const itemCategoryName = row.cells[15].textContent.trim();
-    const outletName = row.cells[16].textContent.trim();
 
     if (editBtn) {
         editItemIdInput.value = itemId;
@@ -777,10 +746,6 @@ document.querySelector("#uomTable tbody").addEventListener("click", function(e) 
     }
 });
 
-document.querySelectorAll(".close-modal").forEach(button => {
-    button.addEventListener("click", function() {
-        closeModal(editModal);
-        closeModal(deleteModal);
-    });
-});
+setupCloseModalButtons([editModal, deleteModal]);
+setupEscapeKey([editModal, deleteModal]);
 </script>

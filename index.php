@@ -233,6 +233,7 @@ ob_start();
         </div>
     </div>
 
+    <script src="./assets/js/module.js"></script>
     <script src="./assets/js/toastify.min.js"></script>
     <script src="./assets/js/index.js"></script>
 </body>

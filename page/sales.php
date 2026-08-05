@@ -1,50 +1,38 @@
 <?php
 include 'connection.php';
 
-$getAllSales = mysqli_query($conn, "SELECT * FROM sales");
-$getAllItem = mysqli_query($conn, "SELECT item_id, item_number, item_desc FROM master_item ORDER BY item_number");
-$getAllOutlet = mysqli_query($conn, "SELECT outlet_id, outlet_name FROM outlet ORDER BY outlet_name");
+$getAllSales  = dbQuery($conn, "SELECT * FROM sales");
+$getAllItem   = dbQuery($conn, "SELECT item_id, item_number, item_desc FROM master_item ORDER BY item_number");
+$getAllOutlet = dbQuery($conn, "SELECT outlet_id, outlet_name FROM outlet ORDER BY outlet_name");
 
-$allItems = mysqli_fetch_all($getAllItem, MYSQLI_ASSOC);
+$allItems   = mysqli_fetch_all($getAllItem, MYSQLI_ASSOC);
 $allOutlets = mysqli_fetch_all($getAllOutlet, MYSQLI_ASSOC);
 
-$currentPage = isset($_GET['page']) ? $_GET['page'] : '';
+$currentPage = getCurrentPage('sales');
 
 if (isset($_POST['addSale'])) {
-    $no_invoice       = mysqli_real_escape_string($conn, $_POST['no_invoice']);
-    $item_number      = mysqli_real_escape_string($conn, $_POST['item_number']);
-    $item_description = mysqli_real_escape_string($conn, $_POST['item_description']);
-    $quantity         = mysqli_real_escape_string($conn, $_POST['quantity']);
-    $unit_price       = mysqli_real_escape_string($conn, $_POST['unit_price']);
+    $no_invoice       = getInput($conn, 'no_invoice');
+    $item_number      = getInput($conn, 'item_number');
+    $item_description = getInput($conn, 'item_description');
+    $quantity         = getInput($conn, 'quantity');
+    $unit_price       = getInput($conn, 'unit_price');
     $extended_price   = floatval($quantity) * floatval($unit_price);
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "INSERT INTO sales (no_invoice, item_number, item_description, quantity, unit_price, extended_price, tanggal) VALUES ('$no_invoice', '$item_number', '$item_description', '$quantity', '$unit_price', '$extended_price', CURDATE())"
+        "INSERT INTO sales (no_invoice, item_number, item_description, quantity, unit_price, extended_price, tanggal) VALUES ('$no_invoice', '$item_number', '$item_description', '$quantity', '$unit_price', '$extended_price', CURDATE())",
+        $currentPage
     );
-
-    if ($query) {
-        header("Location: ?page=$currentPage&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 
 if (isset($_POST['deleteSales'])) {
-    $sales_id = mysqli_real_escape_string($conn, $_POST['delete_sales_id']);
+    $sales_id = getInput($conn, 'delete_sales_id');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "DELETE FROM sales WHERE sales_id='$sales_id'"
+        "DELETE FROM sales WHERE sales_id='$sales_id'",
+        $currentPage
     );
-
-    if ($query) {
-        header("Location: ?page=$currentPage&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 ?>
 
@@ -317,18 +305,6 @@ if (isset($_POST['deleteSales'])) {
     const unitPriceInput = document.getElementById("input_unit_price");
     const extendedPriceInput = document.getElementById("extended_price");
 
-    function openModal(modal) {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-        document.body.classList.add("overflow-hidden");
-    }
-
-    function closeModal(modal) {
-        modal.classList.remove("flex");
-        modal.classList.add("hidden");
-        document.body.classList.remove("overflow-hidden");
-    }
-
     function recalculateExtendedPrice() {
         const qty = parseFloat(quantityInput.value) || 0;
         const price = parseFloat(unitPriceInput.value) || 0;
@@ -351,24 +327,11 @@ if (isset($_POST['deleteSales'])) {
         openModal(deleteModal);
     });
 
-    document.querySelectorAll(".close-modal").forEach(button => {
-        button.addEventListener("click", function() {
-            closeModal(deleteModal);
-        });
-    });
-
     itemNumberSelect.addEventListener("change", () => {
-        const selectedItem = items.find((item) => String(item.item_id) === String(itemNumberSelect.value));
-        if (selectedItem) {
-            itemDescriptionInput.value = selectedItem.item_desc;
-        } else {
-            itemDescriptionInput.value = "";
-        }
+        const selectedItem = findItemById(items, itemNumberSelect.value);
+        itemDescriptionInput.value = selectedItem ? selectedItem.item_desc : "";
     });
 
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") {
-            closeModal(deleteModal);
-        }
-    });
+    setupCloseModalButtons([deleteModal]);
+    setupEscapeKey([deleteModal]);
 </script>

@@ -2,61 +2,43 @@
 include 'connection.php';
 
 // Fetch data UOM dari database
-$queryGetUom = mysqli_query($conn, "SELECT * FROM uom ORDER BY uom_id ASC");
+$queryGetUom = dbQuery($conn, "SELECT * FROM uom ORDER BY uom_id ASC");
 
 // Tambah UOM
 if (isset($_POST['addUom'])) {
-    $uom_name = mysqli_real_escape_string($conn, $_POST['input_uom_name']);
+    $uom_name    = getInput($conn, 'input_uom_name');
+    $currentPage = getCurrentPage('uom');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "INSERT INTO uom (uom_name) VALUES ('$uom_name')"
+        "INSERT INTO uom (uom_name) VALUES ('$uom_name')",
+        $currentPage
     );
-
-    if ($query) {
-        $currentPage = isset($_GET['page']) ? $_GET['page'] : 'uom';
-        header("Location: ?page=$currentPage&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 
 // Edit UOM
 if (isset($_POST['editUomName'])) {
-    $uom_id   = mysqli_real_escape_string($conn, $_POST['edit_uom_id']);
-    $uom_name = mysqli_real_escape_string($conn, $_POST['edit_uom_name']);
+    $uom_id      = getInput($conn, 'edit_uom_id');
+    $uom_name    = getInput($conn, 'edit_uom_name');
+    $currentPage = getCurrentPage('uom');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "UPDATE uom SET uom_name='$uom_name' WHERE uom_id='$uom_id'"
+        "UPDATE uom SET uom_name='$uom_name' WHERE uom_id='$uom_id'",
+        $currentPage
     );
-
-    if ($query) {
-        $currentPage = isset($_GET['page']) ? $_GET['page'] : 'uom';
-        header("Location: ?page=$currentPage&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 
 // Delete UOM
 if (isset($_POST['deleteUom'])) {
-    $uom_id = mysqli_real_escape_string($conn, $_POST['delete_uom_id']);
+    $uom_id      = getInput($conn, 'delete_uom_id');
+    $currentPage = getCurrentPage('uom');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "DELETE FROM uom WHERE uom_id='$uom_id'"
+        "DELETE FROM uom WHERE uom_id='$uom_id'",
+        $currentPage
     );
-
-    if ($query) {
-        $currentPage = isset($_GET['page']) ? $_GET['page'] : 'uom';
-        header("Location: ?page=$currentPage&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 ?>
 
@@ -271,18 +253,6 @@ if (isset($_POST['deleteUom'])) {
     const deleteUomName = document.getElementById("deleteUomName");
     const deleteUomIdInput = document.getElementById("delete_uom_id");
 
-    function openModal(modal) {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-        document.body.classList.add("overflow-hidden");
-    }
-
-    function closeModal(modal) {
-        modal.classList.remove("flex");
-        modal.classList.add("hidden");
-        document.body.classList.remove("overflow-hidden");
-    }
-
     document.querySelector("#uomTable tbody").addEventListener("click", function(e) {
         const editBtn = e.target.closest(".edit-btn");
         const deleteBtn = e.target.closest(".delete-btn");
@@ -295,9 +265,9 @@ if (isset($_POST['deleteUom'])) {
             const uomId = row.cells[0].textContent.trim();
             const uomName = row.cells[1].textContent.trim();
 
-            openModal(editModal);
             editUomNameInput.value = uomName;
             editUomIdInput.value = uomId;
+            openModal(editModal);
         }
 
         if (deleteBtn) {
@@ -306,15 +276,10 @@ if (isset($_POST['deleteUom'])) {
 
             deleteUomName.textContent = uomName;
             deleteUomIdInput.value = uomId;
-
             openModal(deleteModal);
         }
     });
 
-    document.querySelectorAll(".close-modal").forEach(button => {
-        button.addEventListener("click", function() {
-            closeModal(editModal);
-            closeModal(deleteModal);
-        });
-    });
+    setupCloseModalButtons([editModal, deleteModal]);
+    setupEscapeKey([editModal, deleteModal]);
 </script>

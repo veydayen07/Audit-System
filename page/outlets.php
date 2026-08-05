@@ -1,59 +1,41 @@
 <?php
 include 'connection.php';
-$queryGetClass = mysqli_query($conn, "SELECT * FROM outlet");
+
+$queryGetClass = dbQuery($conn, "SELECT * FROM outlet");
+
 if (isset($_POST['addOutlet'])) {
-    // echo "Form submitted!";
-    $outlet_name = $_POST['input_outlet_name'];
+    $outlet_name = getInput($conn, 'input_outlet_name');
+    $currentPage = getCurrentPage('outlet');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "INSERT INTO outlet (outlet_name)
-         VALUES ('$outlet_name')"
+        "INSERT INTO outlet (outlet_name) VALUES ('$outlet_name')",
+        $currentPage
     );
-
-    if ($query) {
-        $currentPage = isset($_GET['page']) ? $_GET['page'] : 'outlet';
-        header("Location: ?page=$currentPage&status=success");
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 
 if (isset($_POST['editOutletName'])) {
-    $outlet_id = $_POST['edit_outlet_id'];
-    $outlet_name = $_POST['edit_outlet_name'];
+    $outlet_id   = getInput($conn, 'edit_outlet_id');
+    $outlet_name = getInput($conn, 'edit_outlet_name');
+    $currentPage = getCurrentPage('outlet');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "UPDATE outlet SET outlet_name='$outlet_name' WHERE outlet_id='$outlet_id'"
+        "UPDATE outlet SET outlet_name='$outlet_name' WHERE outlet_id='$outlet_id'",
+        $currentPage
     );
-
-    if ($query) {
-        $currentPage = isset($_GET['page']) ? $_GET['page'] : 'outlet';
-        header("Location: ?page=$currentPage&status=success");
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
-    // echo "<script>alert('Edit functionality is currently disabled for safety reasons.');</script>";
 }
 
 if (isset($_POST['deleteOutlet'])) {
-    $outlet_id = $_POST['delete_outlet_id'];
+    $outlet_id   = getInput($conn, 'delete_outlet_id');
+    $currentPage = getCurrentPage('outlet');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "DELETE FROM outlet WHERE outlet_id='$outlet_id'"
+        "DELETE FROM outlet WHERE outlet_id='$outlet_id'",
+        $currentPage
     );
-
-    if ($query) {
-        $currentPage = isset($_GET['page']) ? $_GET['page'] : 'outlet';
-        header("Location: ?page=$currentPage&status=success");
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
-
-
 ?>
 
 <main class="flex-1 flex flex-col overflow-hidden">
@@ -331,28 +313,12 @@ if (isset($_POST['deleteOutlet'])) {
 <script>
     const editModal = document.getElementById("editModal");
     const deleteModal = document.getElementById("deleteModal");
-    const editClassNameInput = document.getElementById("edit_outlet_name");
-    const editClassIdInput = document.getElementById("edit_outlet_id");
+    const editOutletNameInput = document.getElementById("edit_outlet_name");
+    const editOutletIdInput = document.getElementById("edit_outlet_id");
     const deleteClassName = document.getElementById("deleteClassName");
-    const deleteClassIdInput = document.getElementById("delete_outlet_id");
-
-
-    function openModal(modal) {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-
-        document.body.classList.add("overflow-hidden");
-    }
-
-    function closeModal(modal) {
-        modal.classList.remove("flex");
-        modal.classList.add("hidden");
-
-        document.body.classList.remove("overflow-hidden");
-    }
+    const deleteOutletIdInput = document.getElementById("delete_outlet_id");
 
     document.querySelector("#itemTable tbody").addEventListener("click", function(e) {
-
         const editBtn = e.target.closest(".edit-btn");
         const deleteBtn = e.target.closest(".delete-btn");
 
@@ -361,42 +327,24 @@ if (isset($_POST['deleteOutlet'])) {
         const row = e.target.closest("tr");
 
         if (editBtn) {
+            const outletId = row.cells[0].textContent.trim();
+            const outletName = row.cells[1].textContent.trim();
 
-            // Ambil data dari row
-            const classId = row.cells[0].textContent.trim();
-            const className = row.cells[1].textContent.trim();
-
-            console.log(classId);
-            console.log(className);
-
-            // Nanti isi input modal di sini
-
+            editOutletNameInput.value = outletName;
+            editOutletIdInput.value = outletId;
             openModal(editModal);
-            editClassNameInput.value = className;
-            editClassIdInput.value = classId;
         }
 
         if (deleteBtn) {
+            const outletId = row.cells[0].textContent.trim();
+            const outletName = row.cells[1].textContent.trim();
 
-            const className = row.cells[1].textContent.trim();
-            const classId = row.cells[0].textContent.trim();
-
-            deleteClassName.textContent = className;
-            deleteClassIdInput.value = classId;
-
+            deleteClassName.textContent = outletName;
+            deleteOutletIdInput.value = outletId;
             openModal(deleteModal);
-
         }
-
     });
-    document.querySelectorAll(".close-modal").forEach(button => {
 
-        button.addEventListener("click", function() {
-
-            closeModal(editModal);
-            closeModal(deleteModal);
-
-        });
-
-    });
+    setupCloseModalButtons([editModal, deleteModal]);
+    setupEscapeKey([editModal, deleteModal]);
 </script>

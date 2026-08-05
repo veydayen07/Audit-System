@@ -2,7 +2,7 @@
 include 'connection.php';
 
 // Fetch all movement records with JOIN
-$getAllMovement = mysqli_query($conn, "SELECT 
+$getAllMovement = dbQuery($conn, "SELECT 
     m.movement_id,
     m.item_id,
     m.outlet_id,
@@ -28,44 +28,38 @@ LEFT JOIN
     outlet o ON m.outlet_id = o.outlet_id
 ORDER BY m.movement_id DESC");
 
-$getAllItem   = mysqli_query($conn, "SELECT mi.item_id, mi.item_number, mi.item_desc, u.uom_name AS base_uom_name FROM master_item mi LEFT JOIN uom u ON mi.base_uom_id = u.uom_id ORDER BY mi.item_number");
-$getAllOutlet = mysqli_query($conn, "SELECT outlet_id, outlet_name FROM outlet ORDER BY outlet_name");
+$getAllItem   = dbQuery($conn, "SELECT mi.item_id, mi.item_number, mi.item_desc, u.uom_name AS base_uom_name FROM master_item mi LEFT JOIN uom u ON mi.base_uom_id = u.uom_id ORDER BY mi.item_number");
+$getAllOutlet = dbQuery($conn, "SELECT outlet_id, outlet_name FROM outlet ORDER BY outlet_name");
 
 $allItems   = mysqli_fetch_all($getAllItem,   MYSQLI_ASSOC);
 $allOutlets = mysqli_fetch_all($getAllOutlet, MYSQLI_ASSOC);
 
 // Add Movement
 if (isset($_POST['addMovement'])) {
-    $item_id    = mysqli_real_escape_string($conn, $_POST['input_item_id']);
-    $outlet_id  = mysqli_real_escape_string($conn, $_POST['input_outlet']);
-    $start_date = mysqli_real_escape_string($conn, $_POST['input_start_date']);
-    $end_date   = mysqli_real_escape_string($conn, $_POST['input_end_date']);
-    $qty        = mysqli_real_escape_string($conn, $_POST['input_qty']);
-    $note       = mysqli_real_escape_string($conn, $_POST['input_note']);
-    $remark     = mysqli_real_escape_string($conn, $_POST['input_remark']);
+    $item_id    = getInput($conn, 'input_item_id');
+    $outlet_id  = getInput($conn, 'input_outlet');
+    $start_date = getInput($conn, 'input_start_date');
+    $end_date   = getInput($conn, 'input_end_date');
+    $qty        = getInput($conn, 'input_qty');
+    $note       = getInput($conn, 'input_note');
+    $remark     = getInput($conn, 'input_remark');
 
-    $query = mysqli_query($conn, "INSERT INTO movement (item_id, outlet_id, start_date, end_date, qty, note, remark) VALUES ('$item_id', '$outlet_id', '$start_date', '$end_date', '$qty', '$note', '$remark')");
-
-    if ($query) {
-        header("Location: ?page=movement&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
+    dbExecuteAndRedirect(
+        $conn,
+        "INSERT INTO movement (item_id, outlet_id, start_date, end_date, qty, note, remark) VALUES ('$item_id', '$outlet_id', '$start_date', '$end_date', '$qty', '$note', '$remark')",
+        'movement'
+    );
 }
 
 // Delete Movement
 if (isset($_POST['deleteMovement'])) {
-    $movement_id = mysqli_real_escape_string($conn, $_POST['delete_movement_id']);
+    $movement_id = getInput($conn, 'delete_movement_id');
 
-    $query = mysqli_query($conn, "DELETE FROM movement WHERE movement_id='$movement_id'");
-
-    if ($query) {
-        header("Location: ?page=movement&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
+    dbExecuteAndRedirect(
+        $conn,
+        "DELETE FROM movement WHERE movement_id='$movement_id'",
+        'movement'
+    );
 }
 ?>
 
@@ -399,18 +393,6 @@ const qtyInput           = document.getElementById("input_qty");
 const qtyLoading         = document.getElementById("qty_loading");
 const btnFetchQty        = document.getElementById("btn_fetch_qty");
 
-function openModal(modal) {
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
-    document.body.classList.add("overflow-hidden");
-}
-
-function closeModal(modal) {
-    modal.classList.remove("flex");
-    modal.classList.add("hidden");
-    document.body.classList.remove("overflow-hidden");
-}
-
 // Autofill item desc & UoM ketika item number berubah
 itemNumberSelect.addEventListener("change", () => {
     const selectedOption = itemNumberSelect.options[itemNumberSelect.selectedIndex];
@@ -428,7 +410,6 @@ function fetchQtyFromUsage() {
     const endDate   = endDateInput.value;
 
     if (!itemId || !outletId || !startDate || !endDate) {
-        // Belum lengkap, kosongkan qty
         return;
     }
 
@@ -470,16 +451,6 @@ movementTbody.addEventListener("click", function(e) {
     openModal(deleteModal);
 });
 
-// Close modals
-document.querySelectorAll(".close-modal").forEach(button => {
-    button.addEventListener("click", function() {
-        closeModal(deleteModal);
-    });
-});
-
-document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-        closeModal(deleteModal);
-    }
-});
+setupCloseModalButtons([deleteModal]);
+setupEscapeKey([deleteModal]);
 </script>

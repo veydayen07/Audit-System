@@ -2,61 +2,43 @@
 include 'connection.php';
 
 // Fetch data kategori item dari database
-$queryGetCategory = mysqli_query($conn, "SELECT * FROM item_category ORDER BY item_category_id ASC");
+$queryGetCategory = dbQuery($conn, "SELECT * FROM item_category ORDER BY item_category_id ASC");
 
 // Tambah Category
 if (isset($_POST['addCategory'])) {
-    $category_name = mysqli_real_escape_string($conn, $_POST['input_category_name']);
+    $category_name = getInput($conn, 'input_category_name');
+    $currentPage   = getCurrentPage('item_category');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "INSERT INTO item_category (item_category_name) VALUES ('$category_name')"
+        "INSERT INTO item_category (item_category_name) VALUES ('$category_name')",
+        $currentPage
     );
-
-    if ($query) {
-        $currentPage = isset($_GET['page']) ? $_GET['page'] : 'item_category';
-        header("Location: ?page=$currentPage&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 
 // Edit Category
 if (isset($_POST['editCategoryName'])) {
-    $category_id   = mysqli_real_escape_string($conn, $_POST['edit_category_id']);
-    $category_name = mysqli_real_escape_string($conn, $_POST['edit_category_name']);
+    $category_id   = getInput($conn, 'edit_category_id');
+    $category_name = getInput($conn, 'edit_category_name');
+    $currentPage   = getCurrentPage('item_category');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "UPDATE item_category SET item_category_name='$category_name' WHERE item_category_id='$category_id'"
+        "UPDATE item_category SET item_category_name='$category_name' WHERE item_category_id='$category_id'",
+        $currentPage
     );
-
-    if ($query) {
-        $currentPage = isset($_GET['page']) ? $_GET['page'] : 'item_category';
-        header("Location: ?page=$currentPage&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 
 // Delete Category
 if (isset($_POST['deleteCategory'])) {
-    $category_id = mysqli_real_escape_string($conn, $_POST['delete_category_id']);
+    $category_id = getInput($conn, 'delete_category_id');
+    $currentPage = getCurrentPage('item_category');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "DELETE FROM item_category WHERE item_category_id='$category_id'"
+        "DELETE FROM item_category WHERE item_category_id='$category_id'",
+        $currentPage
     );
-
-    if ($query) {
-        $currentPage = isset($_GET['page']) ? $_GET['page'] : 'item_category';
-        header("Location: ?page=$currentPage&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 ?>
 
@@ -296,18 +278,6 @@ const editCategoryIdInput = document.getElementById("edit_category_id");
 const deleteCategoryName = document.getElementById("deleteCategoryName");
 const deleteCategoryIdInput = document.getElementById("delete_category_id");
 
-function openModal(modal) {
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
-    document.body.classList.add("overflow-hidden");
-}
-
-function closeModal(modal) {
-    modal.classList.remove("flex");
-    modal.classList.add("hidden");
-    document.body.classList.remove("overflow-hidden");
-}
-
 document.querySelector("#categoryTable tbody").addEventListener("click", function(e) {
     const editBtn = e.target.closest(".edit-btn");
     const deleteBtn = e.target.closest(".delete-btn");
@@ -320,9 +290,9 @@ document.querySelector("#categoryTable tbody").addEventListener("click", functio
         const categoryId = row.cells[0].textContent.trim();
         const categoryName = row.cells[1].textContent.trim();
 
-        openModal(editModal);
         editCategoryNameInput.value = categoryName;
         editCategoryIdInput.value = categoryId;
+        openModal(editModal);
     }
 
     if (deleteBtn) {
@@ -331,15 +301,10 @@ document.querySelector("#categoryTable tbody").addEventListener("click", functio
 
         deleteCategoryName.textContent = categoryName;
         deleteCategoryIdInput.value = categoryId;
-
         openModal(deleteModal);
     }
 });
 
-document.querySelectorAll(".close-modal").forEach(button => {
-    button.addEventListener("click", function() {
-        closeModal(editModal);
-        closeModal(deleteModal);
-    });
-});
+setupCloseModalButtons([editModal, deleteModal]);
+setupEscapeKey([editModal, deleteModal]);
 </script>

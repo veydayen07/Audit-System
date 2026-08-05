@@ -1,34 +1,34 @@
-﻿<?php
+<?php
 include 'connection.php';
 
-$getAllReceiving = mysqli_query($conn, "SELECT * FROM receiving ORDER BY receiving_id DESC");
+$getAllReceiving = dbQuery($conn, "SELECT * FROM receiving ORDER BY receiving_id DESC");
 
-$currentPage = isset($_GET['page']) ? $_GET['page'] : '';
+$currentPage = getCurrentPage('');
 
 if (isset($_POST['addReceiving'])) {
-    $pop_receipt_number = mysqli_real_escape_string($conn, $_POST['pop_receipt_number']);
-    $pop_type           = mysqli_real_escape_string($conn, $_POST['pop_type']);
-    $receipt_date       = mysqli_real_escape_string($conn, $_POST['receipt_date']);
-    $po_number          = mysqli_real_escape_string($conn, $_POST['po_number']);
-    $item_number        = mysqli_real_escape_string($conn, $_POST['item_number']);
-    $item_description   = mysqli_real_escape_string($conn, $_POST['item_description']);
-    $qty_shipped        = mysqli_real_escape_string($conn, $_POST['qty_shipped']);
-    $qty_invoiced       = mysqli_real_escape_string($conn, $_POST['qty_invoiced']);
-    $u_of_m             = mysqli_real_escape_string($conn, $_POST['u_of_m']);
-    $unit_cost          = mysqli_real_escape_string($conn, $_POST['unit_cost']);
+    $pop_receipt_number = getInput($conn, 'pop_receipt_number');
+    $pop_type           = getInput($conn, 'pop_type');
+    $receipt_date       = getInput($conn, 'receipt_date');
+    $po_number          = getInput($conn, 'po_number');
+    $item_number        = getInput($conn, 'item_number');
+    $item_description   = getInput($conn, 'item_description');
+    $qty_shipped        = getInput($conn, 'qty_shipped');
+    $qty_invoiced       = getInput($conn, 'qty_invoiced');
+    $u_of_m             = getInput($conn, 'u_of_m');
+    $unit_cost          = getInput($conn, 'unit_cost');
     $extended_cost      = floatval($qty_invoiced) * floatval($unit_cost);
-    $vendor_id          = mysqli_real_escape_string($conn, $_POST['vendor_id']);
-    $vendor_name        = mysqli_real_escape_string($conn, $_POST['vendor_name']);
-    $posting_status     = mysqli_real_escape_string($conn, $_POST['posting_status']);
-    $posted_user_id     = mysqli_real_escape_string($conn, $_POST['posted_user_id']);
-    $item_class_code    = mysqli_real_escape_string($conn, $_POST['item_class_code']);
-    $clas_flag          = mysqli_real_escape_string($conn, $_POST['clas_flag']);
-    $item_category      = mysqli_real_escape_string($conn, $_POST['item_category']);
-    $qty_uom            = mysqli_real_escape_string($conn, $_POST['qty_uom']);
-    $outlet             = mysqli_real_escape_string($conn, $_POST['outlet']);
-    $qty_return         = mysqli_real_escape_string($conn, $_POST['qty_return']);
+    $vendor_id          = getInput($conn, 'vendor_id');
+    $vendor_name        = getInput($conn, 'vendor_name');
+    $posting_status     = getInput($conn, 'posting_status');
+    $posted_user_id     = getInput($conn, 'posted_user_id');
+    $item_class_code    = getInput($conn, 'item_class_code');
+    $clas_flag          = getInput($conn, 'clas_flag');
+    $item_category      = getInput($conn, 'item_category');
+    $qty_uom            = getInput($conn, 'qty_uom');
+    $outlet             = getInput($conn, 'outlet');
+    $qty_return         = getInput($conn, 'qty_return');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
         "INSERT INTO receiving (
             pop_receipt_number, pop_type, receipt_date, po_number,
@@ -42,31 +42,19 @@ if (isset($_POST['addReceiving'])) {
             '$u_of_m', '$unit_cost', '$extended_cost', '$vendor_id', '$vendor_name',
             '$posting_status', '$posted_user_id', '$item_class_code', '$clas_flag',
             '$item_category', '$qty_uom', '$outlet', '$qty_return'
-        )"
+        )",
+        $currentPage
     );
-
-    if ($query) {
-        header("Location: ?page=$currentPage&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 
 if (isset($_POST['deleteReceiving'])) {
-    $receiving_id = mysqli_real_escape_string($conn, $_POST['delete_receiving_id']);
+    $receiving_id = getInput($conn, 'delete_receiving_id');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "DELETE FROM receiving WHERE receiving_id='$receiving_id'"
+        "DELETE FROM receiving WHERE receiving_id='$receiving_id'",
+        $currentPage
     );
-
-    if ($query) {
-        header("Location: ?page=$currentPage&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 ?>
 
@@ -591,18 +579,7 @@ if (isset($_POST['deleteReceiving'])) {
     const unitCostInput = document.getElementById("input_unit_cost");
     const extendedCostInput = document.getElementById("input_extended_cost");
 
-    function openModal(modal) {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-        document.body.classList.add("overflow-hidden");
-    }
-
-    function closeModal(modal) {
-        modal.classList.remove("flex");
-        modal.classList.add("hidden");
-        document.body.classList.remove("overflow-hidden");
-    }
-
+    // Kalkulasi extended cost — logika spesifik halaman ini
     function recalculateExtendedCost() {
         const qty = parseFloat(qtyShippedInput.value) || 0;
         const cost = parseFloat(unitCostInput.value) || 0;
@@ -625,15 +602,6 @@ if (isset($_POST['deleteReceiving'])) {
         openModal(deleteReceivingModal);
     });
 
-    document.querySelectorAll(".close-modal").forEach(button => {
-        button.addEventListener("click", function() {
-            closeModal(deleteReceivingModal);
-        });
-    });
-
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") {
-            closeModal(deleteReceivingModal);
-        }
-    });
+    setupCloseModalButtons([deleteReceivingModal]);
+    setupEscapeKey([deleteReceivingModal]);
 </script>

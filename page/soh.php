@@ -1,69 +1,51 @@
 <?php
 include 'connection.php';
 
-$getAllSoh = mysqli_query($conn, "SELECT s.soh_id, s.item_id, s.outlet_id, m.item_number, m.item_desc, o.outlet_name, s.qty
+$getAllSoh = dbQuery($conn, "SELECT s.soh_id, s.item_id, s.outlet_id, m.item_number, m.item_desc, o.outlet_name, s.qty
 FROM soh AS s
 LEFT JOIN master_item AS m ON s.item_id = m.item_id
 LEFT JOIN outlet AS o ON s.outlet_id = o.outlet_id
 ORDER BY s.soh_id DESC");
 
-$getAllItem = mysqli_query($conn, "SELECT item_id, item_number, item_desc FROM master_item ORDER BY item_number");
-$getAllOutlet = mysqli_query($conn, "SELECT outlet_id, outlet_name FROM outlet ORDER BY outlet_name");
+$getAllItem   = dbQuery($conn, "SELECT item_id, item_number, item_desc FROM master_item ORDER BY item_number");
+$getAllOutlet = dbQuery($conn, "SELECT outlet_id, outlet_name FROM outlet ORDER BY outlet_name");
 
-$allItems = mysqli_fetch_all($getAllItem, MYSQLI_ASSOC);
+$allItems   = mysqli_fetch_all($getAllItem, MYSQLI_ASSOC);
 $allOutlets = mysqli_fetch_all($getAllOutlet, MYSQLI_ASSOC);
 
 if (isset($_POST['addSoh'])) {
-    $item_id   = mysqli_real_escape_string($conn, $_POST['input_item_number']);
-    $outlet_id = mysqli_real_escape_string($conn, $_POST['input_outlet']);
-    $qty       = mysqli_real_escape_string($conn, $_POST['input_qty_soh']);
+    $item_id   = getInput($conn, 'input_item_number');
+    $outlet_id = getInput($conn, 'input_outlet');
+    $qty       = getInput($conn, 'input_qty_soh');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "INSERT INTO soh (item_id, outlet_id, qty) VALUES ('$item_id', '$outlet_id', '$qty')"
+        "INSERT INTO soh (item_id, outlet_id, qty) VALUES ('$item_id', '$outlet_id', '$qty')",
+        'soh'
     );
-
-    if ($query) {
-        header("Location: ?page=soh&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 
 if (isset($_POST['editSoh'])) {
-    $soh_id    = mysqli_real_escape_string($conn, $_POST['edit_soh_id']);
-    $item_id   = mysqli_real_escape_string($conn, $_POST['edit_item_id']);
-    $outlet_id = mysqli_real_escape_string($conn, $_POST['edit_outlet_id']);
-    $qty       = mysqli_real_escape_string($conn, $_POST['edit_qty_soh']);
+    $soh_id    = getInput($conn, 'edit_soh_id');
+    $item_id   = getInput($conn, 'edit_item_id');
+    $outlet_id = getInput($conn, 'edit_outlet_id');
+    $qty       = getInput($conn, 'edit_qty_soh');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "UPDATE soh SET item_id='$item_id', outlet_id='$outlet_id', qty='$qty' WHERE soh_id='$soh_id'"
+        "UPDATE soh SET item_id='$item_id', outlet_id='$outlet_id', qty='$qty' WHERE soh_id='$soh_id'",
+        'soh'
     );
-
-    if ($query) {
-        header("Location: ?page=soh&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 
 if (isset($_POST['deleteSoh'])) {
-    $soh_id = mysqli_real_escape_string($conn, $_POST['delete_soh_id']);
+    $soh_id = getInput($conn, 'delete_soh_id');
 
-    $query = mysqli_query(
+    dbExecuteAndRedirect(
         $conn,
-        "DELETE FROM soh WHERE soh_id='$soh_id'"
+        "DELETE FROM soh WHERE soh_id='$soh_id'",
+        'soh'
     );
-
-    if ($query) {
-        header("Location: ?page=soh&status=success");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
 }
 ?>
 
@@ -405,18 +387,6 @@ const itemDescriptionInput = document.getElementById("input_item_description");
 const sohTableBody = document.querySelector("#sohTable tbody");
 const items = <?php echo json_encode($allItems, JSON_HEX_TAG); ?>;
 
-function openModal(modal) {
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
-    document.body.classList.add("overflow-hidden");
-}
-
-function closeModal(modal) {
-    modal.classList.remove("flex");
-    modal.classList.add("hidden");
-    document.body.classList.remove("overflow-hidden");
-}
-
 sohTableBody.addEventListener("click", function(e) {
     const editBtn = e.target.closest(".edit-btn");
     const deleteBtn = e.target.closest(".delete-btn");
@@ -446,34 +416,16 @@ sohTableBody.addEventListener("click", function(e) {
     }
 });
 
-document.querySelectorAll(".close-modal").forEach(button => {
-    button.addEventListener("click", function() {
-        closeModal(editModal);
-        closeModal(deleteModal);
-    });
-});
-
 itemNumberSelect.addEventListener("change", () => {
-    const selectedItem = items.find((item) => String(item.item_id) === String(itemNumberSelect.value));
-    if (selectedItem) {
-        itemDescriptionInput.value = selectedItem.item_desc;
-    } else {
-        itemDescriptionInput.value = "";
-    }
-});
-editItemSelect.addEventListener("change", () => {
-    const selectedItem = items.find((item) => String(item.item_id) === String(editItemSelect.value));
-    if (selectedItem) {
-        editItemDesc.value = selectedItem.item_desc;
-    } else {
-        editItemDesc.value = "";
-    }
+    const selectedItem = findItemById(items, itemNumberSelect.value);
+    itemDescriptionInput.value = selectedItem ? selectedItem.item_desc : "";
 });
 
-document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-        closeModal(editModal);
-        closeModal(deleteModal);
-    }
+editItemSelect.addEventListener("change", () => {
+    const selectedItem = findItemById(items, editItemSelect.value);
+    editItemDesc.value = selectedItem ? selectedItem.item_desc : "";
 });
+
+setupCloseModalButtons([editModal, deleteModal]);
+setupEscapeKey([editModal, deleteModal]);
 </script>
