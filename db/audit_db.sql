@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 04, 2026 at 02:29 PM
+-- Generation Time: Aug 05, 2026 at 03:55 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -25,6 +25,25 @@ DELIMITER $$
 --
 -- Procedures
 --
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetDataUsageDetails` ()   BEGIN
+    SELECT
+        du.du_id,
+        mi.item_number,
+        mi.item_desc,
+        u.uom_name,
+        o.outlet_name,
+        du.qty,
+        du.usage_date
+    FROM data_usage AS du
+    LEFT JOIN master_item AS mi
+        ON du.item_id = mi.item_id
+    LEFT JOIN uom AS u
+        ON du.uom_id = u.uom_id
+    LEFT JOIN outlet AS o
+        ON du.outlet_id = o.outlet_id
+    ORDER BY du.du_id DESC;
+END$$
+
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetMasterItemDetails` ()   BEGIN
     SELECT m.item_id,
            m.item_number,
@@ -99,6 +118,32 @@ CREATE TABLE `data_usage` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `data_usage`
+--
+
+INSERT INTO `data_usage` (`du_id`, `item_id`, `outlet_id`, `qty`, `usage_date`, `created_at`, `updated_at`) VALUES
+(11, 1, 1, 10.00, '2026-08-01', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(12, 2, 1, 5.00, '2026-08-01', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(13, 3, 2, 20.00, '2026-08-01', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(14, 4, 3, 8.00, '2026-08-01', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(15, 5, 2, 15.00, '2026-08-02', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(16, 6, 4, 12.00, '2026-08-02', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(17, 7, 1, 30.00, '2026-08-02', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(18, 8, 3, 25.00, '2026-08-02', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(19, 1, 2, 18.00, '2026-08-03', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(20, 2, 4, 7.00, '2026-08-03', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(21, 3, 3, 40.00, '2026-08-03', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(22, 4, 1, 9.00, '2026-08-03', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(23, 5, 4, 14.00, '2026-08-04', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(24, 6, 2, 11.00, '2026-08-04', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(25, 7, 3, 22.00, '2026-08-04', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(26, 8, 1, 16.00, '2026-08-04', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(27, 1, 4, 13.00, '2026-08-05', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(28, 2, 3, 6.00, '2026-08-05', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(29, 5, 1, 19.00, '2026-08-05', '2026-08-05 13:53:13', '2026-08-05 13:53:13'),
+(30, 8, 2, 27.00, '2026-08-05', '2026-08-05 13:53:13', '2026-08-05 13:53:13');
+
 -- --------------------------------------------------------
 
 --
@@ -147,8 +192,7 @@ INSERT INTO `item_class` (`itemclass_id`, `itemclass_name`, `created_at`, `updat
 (4, 'Consumables', '2026-07-26 18:10:38', '2026-07-26 18:10:38'),
 (5, 'Assets', '2026-07-26 18:10:38', '2026-07-26 18:10:38'),
 (6, 'test', '2026-07-27 14:10:17', '2026-07-27 14:10:17'),
-(10, 'mmmddxx', '2026-07-27 17:22:27', '2026-07-27 18:18:48'),
-(12, 'yeyeyeyeye', '2026-07-27 17:34:15', '2026-07-27 17:34:15');
+(10, 'mmmddxx', '2026-07-27 17:22:27', '2026-07-27 18:18:48');
 
 -- --------------------------------------------------------
 
@@ -196,6 +240,7 @@ INSERT INTO `master_item` (`item_id`, `item_number`, `item_desc`, `itemclass_id`
 CREATE TABLE `movement` (
   `movement_id` int(11) NOT NULL,
   `item_id` int(11) NOT NULL,
+  `outlet_id` int(11) NOT NULL,
   `start_date` date NOT NULL,
   `end_date` date NOT NULL,
   `qty` decimal(18,2) NOT NULL DEFAULT 0.00,
@@ -204,6 +249,17 @@ CREATE TABLE `movement` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `movement`
+--
+
+INSERT INTO `movement` (`movement_id`, `item_id`, `outlet_id`, `start_date`, `end_date`, `qty`, `note`, `remark`, `created_at`, `updated_at`) VALUES
+(1, 1, 1, '2026-08-01', '2026-08-05', 2.50, 'Beras rusak terpapar air', 'Waste', '2026-08-05 12:46:20', '2026-08-05 12:46:20'),
+(2, 2, 1, '2026-08-01', '2026-08-05', 1.00, 'Pemakaian botol sirup vanilla untuk operasional', 'Pemakaian', '2026-08-05 12:46:20', '2026-08-05 12:46:20'),
+(3, 3, 2, '2026-08-01', '2026-08-05', 50.00, 'Gelas plastik cacat pabrik/penyet', 'Waste', '2026-08-05 12:46:20', '2026-08-05 12:46:20'),
+(4, 4, 2, '2026-08-01', '2026-08-05', 500.00, 'Pemakaian biji kopi operasional mingguan', 'Pemakaian', '2026-08-05 12:46:20', '2026-08-05 12:46:20'),
+(5, 5, 3, '2026-08-01', '2026-08-05', 0.50, 'Sabun tumpah saat penanganan', 'Waste', '2026-08-05 12:46:20', '2026-08-05 12:46:20');
 
 -- --------------------------------------------------------
 
@@ -258,6 +314,17 @@ CREATE TABLE `receiving` (
   `outlet` varchar(20) NOT NULL,
   `qty_return` decimal(12,4) DEFAULT 0.0000
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `receiving`
+--
+
+INSERT INTO `receiving` (`receiving_id`, `pop_receipt_number`, `pop_type`, `receipt_date`, `po_number`, `item_number`, `item_description`, `qty_shipped`, `qty_invoiced`, `u_of_m`, `unit_cost`, `extended_cost`, `vendor_id`, `vendor_name`, `posting_status`, `posted_user_id`, `item_class_code`, `clas_flag`, `item_category`, `qty_uom`, `outlet`, `qty_return`) VALUES
+(1, '2412SH00000090764', 'Shipment/Invoice', '2025-11-11', '2411SH0000004221', 'SUPPLIES-0001', 'ES BATU OKT\'25', 1.0000, 1.0000, 'PAK', 2420000.00, 2420000.00, 'M080', 'MAHKOTA ES', 'Posted', 'rini.trianggi', 'SUPPLIES', 'FOOD', 'DIRECT ITEM', 1.0000, 'SHLMP', 0.0000),
+(2, '2412SH00000091060', 'Shipment', '2025-11-11', '2411SH0000031862', 'SOFTDRINK-0013', 'AQUA 330 ML', 8.0000, 0.0000, 'DUS', 35000.00, 280000.00, 'T132', 'TIRTA VARIA INTIPRATAMA PT.', 'Posted', 'asep.s', 'SOFTDRINK', 'FOOD', 'DIRECT ITEM', 24.0000, 'SHLMP', 0.0000),
+(3, '2412SH00000091062', 'Shipment', '2025-11-11', '2411SH0000032688', 'IKAN-0042', 'SALMON TROUT', 156.0000, 0.0000, 'KG', 205000.00, 31936950.00, 'I010', 'INDOGUNA UTAMA PT', 'Posted', 'asep.s', 'IKAN', 'FOOD', 'DIRECT ITEM', 1000.0000, 'SHLMP', 0.0000),
+(4, '2412SH00000091068', 'Shipment', '2025-11-11', '2411SH0000031864', 'DRYGOODS-0514', 'FIRST LOVE', 14.0000, 0.0000, 'PCS', 28450.00, 398300.00, 'F013', 'FIRST LOVE PATTISERIE', 'Posted', 'asep.s', 'DRY GOODS', 'FOOD', 'DIRECT ITEM', 1.0000, 'SHLMP', 0.0000),
+(6, '2412SH00000109200', 'Shipment', '2025-12-29', '2411SH0000040455', 'SUPPLIES-0023', 'TISSUE ROLL KITCHEN MAXI', 96.0000, 0.0000, 'ROLL', 9038.14, 0.00, 'S035', 'SUPARMA Tbk.', 'Posted', 'asep.s', 'SUPPLIES', 'NON FOOD', 'DIRECT ITEM', 1.0000, 'SHLMP', 0.0000);
 
 -- --------------------------------------------------------
 
@@ -315,6 +382,32 @@ CREATE TABLE `sales` (
   `tanggal` date NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `sales`
+--
+
+INSERT INTO `sales` (`sales_id`, `no_invoice`, `item_number`, `item_description`, `quantity`, `unit_price`, `extended_price`, `tanggal`) VALUES
+(1, 'INV-20260805-001', 'ITM-001', 'Beras Premium 5 Kg', 2, 78000.00, 156000.00, '2026-08-01'),
+(2, 'INV-20260805-002', 'ITM-002', 'Minyak Goreng 2 L', 3, 38500.00, 115500.00, '2026-08-01'),
+(3, 'INV-20260805-003', 'ITM-003', 'Gula Pasir 1 Kg', 5, 17500.00, 87500.00, '2026-08-02'),
+(4, 'INV-20260805-004', 'ITM-004', 'Tepung Terigu 1 Kg', 4, 14000.00, 56000.00, '2026-08-02'),
+(5, 'INV-20260805-005', 'ITM-005', 'Mie Instan Goreng', 12, 3500.00, 42000.00, '2026-08-03'),
+(6, 'INV-20260805-006', 'ITM-006', 'Susu UHT 1 L', 6, 19500.00, 117000.00, '2026-08-03'),
+(7, 'INV-20260805-007', 'ITM-007', 'Air Mineral 600 ml', 24, 4000.00, 96000.00, '2026-08-03'),
+(8, 'INV-20260805-008', 'ITM-008', 'Kopi Bubuk 200 gr', 3, 28500.00, 85500.00, '2026-08-04'),
+(9, 'INV-20260805-009', 'ITM-009', 'Teh Celup 50 Sachet', 2, 22500.00, 45000.00, '2026-08-04'),
+(10, 'INV-20260805-010', 'ITM-010', 'Sabun Mandi Cair 450 ml', 4, 32000.00, 128000.00, '2026-08-04'),
+(11, 'INV-20260805-011', 'ITM-011', 'Shampoo 340 ml', 2, 48000.00, 96000.00, '2026-08-05'),
+(12, 'INV-20260805-012', 'ITM-012', 'Pasta Gigi 190 gr', 5, 18500.00, 92500.00, '2026-08-05'),
+(13, 'INV-20260805-013', 'ITM-013', 'Detergen Bubuk 800 gr', 3, 29500.00, 88500.00, '2026-08-05'),
+(14, 'INV-20260805-014', 'ITM-014', 'Pewangi Pakaian 900 ml', 2, 24500.00, 49000.00, '2026-08-06'),
+(15, 'INV-20260805-015', 'ITM-015', 'Biskuit Coklat 300 gr', 6, 16000.00, 96000.00, '2026-08-06'),
+(16, 'INV-20260805-016', 'ITM-016', 'Sarden Kaleng 425 gr', 4, 29500.00, 118000.00, '2026-08-06'),
+(17, 'INV-20260805-017', 'ITM-017', 'Kecap Manis 600 ml', 2, 26500.00, 53000.00, '2026-08-07'),
+(18, 'INV-20260805-018', 'ITM-018', 'Saus Sambal 500 ml', 3, 21500.00, 64500.00, '2026-08-07'),
+(19, 'INV-20260805-019', 'ITM-019', 'Telur Ayam 1 Kg', 5, 31000.00, 155000.00, '2026-08-07'),
+(21, 'inv0909', 'ITM-008', 'hhjhjhjk', 12, 919.00, 11028.00, '2026-08-05');
+
 -- --------------------------------------------------------
 
 --
@@ -326,6 +419,7 @@ CREATE TABLE `soh` (
   `item_id` int(11) NOT NULL,
   `outlet_id` int(11) NOT NULL,
   `qty` decimal(18,2) NOT NULL DEFAULT 0.00,
+  `date_soh` date NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -334,13 +428,28 @@ CREATE TABLE `soh` (
 -- Dumping data for table `soh`
 --
 
-INSERT INTO `soh` (`soh_id`, `item_id`, `outlet_id`, `qty`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, 50.00, '2026-08-03 18:06:42', '2026-08-03 18:06:42'),
-(2, 2, 1, 15.00, '2026-08-03 18:06:42', '2026-08-03 18:06:42'),
-(3, 3, 1, 200.00, '2026-08-03 18:06:42', '2026-08-03 18:06:42'),
-(4, 1, 2, 30.00, '2026-08-03 18:06:42', '2026-08-03 18:06:42'),
-(5, 2, 2, 10.00, '2026-08-03 18:06:42', '2026-08-03 18:06:42'),
-(6, 3, 2, 500.00, '2026-08-03 18:06:42', '2026-08-03 18:06:42');
+INSERT INTO `soh` (`soh_id`, `item_id`, `outlet_id`, `qty`, `date_soh`, `created_at`, `updated_at`) VALUES
+(7, 3, 1, 8.00, '2026-08-15', '2026-08-05 12:42:08', '2026-08-05 12:42:14'),
+(28, 1, 1, 50.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(29, 1, 2, 35.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(30, 1, 3, 20.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(31, 1, 4, 15.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(32, 2, 1, 12.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(33, 2, 2, 8.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(34, 2, 3, 10.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(35, 2, 4, 5.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(36, 3, 2, 500.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(37, 3, 3, 250.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(38, 3, 4, 300.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(39, 4, 1, 25.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(40, 4, 2, 18.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(41, 4, 3, 12.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(42, 4, 4, 10.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(43, 5, 1, 14.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(44, 5, 2, 9.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(45, 5, 3, 16.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(46, 5, 4, 7.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21'),
+(47, 6, 1, 30.00, '2026-08-05', '2026-08-05 13:15:21', '2026-08-05 13:15:21');
 
 -- --------------------------------------------------------
 
@@ -389,10 +498,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`user_id`, `username`, `password`, `full_name`, `role_id`, `outlet_id`, `status`) VALUES
-(13, 'super_budi', 'budi123', 'Budi Santoso', 1, NULL, 'Active'),
-(14, 'audit_siti', 'siti123', 'Siti Aminah', 2, NULL, 'Active'),
-(15, 'staff_shlmp', 'staff123', 'Andi Pratama', 3, 1, 'Active'),
-(16, 'staff_resign', 'rahasia123', 'Doni Kurniawan', 3, 1, 'Inactive');
+(17, 'dayendels', '$2y$10$AfmaHl0gRtjmyjtU0OAuNuLyS7QVSa0QWUpOPZKU4SfR7lNWVqlZ.', 'Veydayen Fatzla Al Fiansyach', 1, NULL, 'Active');
 
 --
 -- Indexes for dumped tables
@@ -445,7 +551,8 @@ ALTER TABLE `master_item`
 --
 ALTER TABLE `movement`
   ADD PRIMARY KEY (`movement_id`),
-  ADD KEY `fk_movement_item` (`item_id`);
+  ADD KEY `fk_movement_item` (`item_id`),
+  ADD KEY `fk_movement_outlet` (`outlet_id`);
 
 --
 -- Indexes for table `outlet`
@@ -518,7 +625,7 @@ ALTER TABLE `audit_visit`
 -- AUTO_INCREMENT for table `data_usage`
 --
 ALTER TABLE `data_usage`
-  MODIFY `du_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `du_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=31;
 
 --
 -- AUTO_INCREMENT for table `item_category`
@@ -542,7 +649,7 @@ ALTER TABLE `master_item`
 -- AUTO_INCREMENT for table `movement`
 --
 ALTER TABLE `movement`
-  MODIFY `movement_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `movement_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `outlet`
@@ -554,7 +661,7 @@ ALTER TABLE `outlet`
 -- AUTO_INCREMENT for table `receiving`
 --
 ALTER TABLE `receiving`
-  MODIFY `receiving_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `receiving_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `resep`
@@ -572,13 +679,13 @@ ALTER TABLE `roles`
 -- AUTO_INCREMENT for table `sales`
 --
 ALTER TABLE `sales`
-  MODIFY `sales_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `sales_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT for table `soh`
 --
 ALTER TABLE `soh`
-  MODIFY `soh_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `soh_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=48;
 
 --
 -- AUTO_INCREMENT for table `uom`
@@ -590,7 +697,7 @@ ALTER TABLE `uom`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- Constraints for dumped tables
@@ -624,7 +731,8 @@ ALTER TABLE `master_item`
 -- Constraints for table `movement`
 --
 ALTER TABLE `movement`
-  ADD CONSTRAINT `fk_movement_item` FOREIGN KEY (`item_id`) REFERENCES `master_item` (`item_id`) ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_movement_item` FOREIGN KEY (`item_id`) REFERENCES `master_item` (`item_id`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_movement_outlet` FOREIGN KEY (`outlet_id`) REFERENCES `outlet` (`outlet_id`) ON UPDATE CASCADE;
 
 --
 -- Constraints for table `resep`
