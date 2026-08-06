@@ -393,30 +393,41 @@ while ($row = mysqli_fetch_assoc($result)) {
                             <?= number_format($totalRows) ?> records
                         </span>
                     </h3>
-                    <form method="get" action="" class="flex items-center gap-2" id="searchFilterForm">
-                        <input type="hidden" name="page" value="masterItem">
-                        <div class="relative">
-                            <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none">search</span>
-                            <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="Search number, desc, class..."
-                                class="h-9 pl-8 pr-3 w-56 border border-[#CBD5E1] rounded-lg text-sm focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none placeholder:text-slate-400">
-                        </div>
-                        <select name="per_page" id="perPageSelect"
-                            class="h-9 border border-[#CBD5E1] rounded-lg px-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none bg-white cursor-pointer"
-                            onchange="this.form.submit()">
-                            <?php foreach ([25, 50, 100, 200] as $opt): ?>
-                                <option value="<?= $opt ?>" <?= $perPage == $opt ? 'selected' : '' ?>>
-                                    <?= $opt ?> / page
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <button type="submit" class="h-9 px-4 bg-primary text-white text-sm font-bold rounded-lg hover:bg-[#001f70] transition-colors cursor-pointer">Filter</button>
-                        <?php if (!empty($search)): ?>
-                            <a href="?page=masterItem&per_page=<?= $perPage ?>"
-                                class="h-9 px-3 flex items-center rounded-lg border border-outline-variant text-sm text-on-surface-variant hover:bg-surface-container-high transition-colors">
-                                <span class="material-symbols-outlined text-[16px]">close</span>
-                            </a>
-                        <?php endif; ?>
-                    </form>
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                        <form method="get" action="" class="flex items-center gap-2" id="searchFilterForm">
+                            <input type="hidden" name="page" value="masterItem">
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none">search</span>
+                                <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="Search number, desc, class..."
+                                    class="h-9 pl-8 pr-3 w-56 border border-[#CBD5E1] rounded-lg text-sm focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none placeholder:text-slate-400">
+                            </div>
+                            <select name="per_page" id="perPageSelect"
+                                class="h-9 border border-[#CBD5E1] rounded-lg px-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none bg-white cursor-pointer"
+                                onchange="this.form.submit()">
+                                <?php foreach ([25, 50, 100, 200] as $opt): ?>
+                                    <option value="<?= $opt ?>" <?= $perPage == $opt ? 'selected' : '' ?>>
+                                        <?= $opt ?> / page
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                            <button type="submit" class="h-9 px-4 bg-primary text-white text-sm font-bold rounded-lg hover:bg-[#001f70] transition-colors cursor-pointer">Filter</button>
+                            <?php if (!empty($search)): ?>
+                                <a href="?page=masterItem&per_page=<?= $perPage ?>"
+                                    class="h-9 px-3 flex items-center rounded-lg border border-outline-variant text-sm text-on-surface-variant hover:bg-surface-container-high transition-colors">
+                                    <span class="material-symbols-outlined text-[16px]">close</span>
+                                </a>
+                            <?php endif; ?>
+                        </form>
+                        <!-- Export PDF Button -->
+                        <a href="/auditt/reports/export_master_item_pdf.php<?= !empty($search) ? '?search=' . urlencode($search) : '' ?>"
+                           target="_blank"
+                           id="btnExportMasterItemPDF"
+                           title="Export to PDF"
+                           class="h-9 px-4 flex items-center gap-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer select-none">
+                            <span class="material-symbols-outlined text-[17px]" style="font-variation-settings:'FILL' 1">picture_as_pdf</span>
+                            Export PDF
+                        </a>
+                    </div>
                 </div>
                 <div class="overflow-x-auto w-full">
                     <table id="uomTable" class="w-full text-left border-collapse">
