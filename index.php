@@ -46,7 +46,7 @@ ob_start();
         <ul class="flex-1 flex flex-col gap-unit overflow-y-auto pr-2" style="scrollbar-width: thin;">
             <li>
                 <a data-module="dashboard"
-                    class="sidebar-link flex items-center gap-stack-sm p-stack-sm rounded-lg text-primary font-bold border-r-4 border-primary hover:bg-secondary-container transition-colors opacity-80"
+                    class="sidebar-link flex items-center gap-stack-sm p-stack-sm rounded-lg text-secondary hover:bg-secondary-container transition-colors opacity-80"
                     href="?page=dashboard">
                     <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
                     Dashboard

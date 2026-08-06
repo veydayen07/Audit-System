@@ -90,6 +90,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <button type="submit" class="btn bg-[#00288E]! text-white w-full">Sign In</button>
                 </div>
                 <span class="text-[#444653] ">Secure Access Only. Unauthorized entry is prohibited.</span>
+                <div class="mt-4 text-center text-sm text-[#444653]">
+                    Don't have an account?
+                    <a href="register.php" class="text-[#00288E]! font-semibold no-underline hover:underline">Register</a>
+                </div>
             </form>
         </div>
     </div>

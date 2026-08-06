@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 06, 2026 at 06:54 PM
+-- Generation Time: Aug 06, 2026 at 08:18 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -280,7 +280,7 @@ CREATE TABLE `resep` (
   `resep_id` int(11) NOT NULL,
   `item_resep_code` varchar(50) NOT NULL,
   `resep_desc` varchar(255) DEFAULT NULL,
-  `itemCode` varchar(50) NOT NULL,
+  `item_id` int(11) NOT NULL,
   `final_weight` decimal(12,4) NOT NULL DEFAULT 0.0000,
   `initial_weight` decimal(12,4) NOT NULL DEFAULT 0.0000,
   `waste` decimal(5,2) DEFAULT 0.00,
@@ -288,6 +288,13 @@ CREATE TABLE `resep` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `resep`
+--
+
+INSERT INTO `resep` (`resep_id`, `item_resep_code`, `resep_desc`, `item_id`, `final_weight`, `initial_weight`, `waste`, `uom_id`, `created_at`, `updated_at`) VALUES
+(1, 'SH00008', 'KANI SALAD', 2, 40.0000, 500.0000, 4.60, 4, '2026-08-06 17:37:34', '2026-08-06 17:37:34');
 
 -- --------------------------------------------------------
 
@@ -324,7 +331,7 @@ CREATE TABLE `sales` (
   `unit_price` decimal(15,2) NOT NULL DEFAULT 0.00,
   `extended_price` decimal(15,2) NOT NULL DEFAULT 0.00,
   `tanggal` date NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `sales`
@@ -603,7 +610,7 @@ ALTER TABLE `receiving`
 --
 ALTER TABLE `resep`
   ADD PRIMARY KEY (`resep_id`),
-  ADD KEY `fk_resep_itemcode` (`itemCode`),
+  ADD KEY `fk_resep_itemcode` (`item_id`),
   ADD KEY `fk_resep_uom` (`uom_id`);
 
 --
@@ -698,7 +705,7 @@ ALTER TABLE `receiving`
 -- AUTO_INCREMENT for table `resep`
 --
 ALTER TABLE `resep`
-  MODIFY `resep_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `resep_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `roles`
@@ -769,7 +776,7 @@ ALTER TABLE `movement`
 -- Constraints for table `resep`
 --
 ALTER TABLE `resep`
-  ADD CONSTRAINT `fk_resep_itemcode` FOREIGN KEY (`itemCode`) REFERENCES `master_item` (`item_number`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_resep_item_id` FOREIGN KEY (`item_id`) REFERENCES `master_item` (`item_id`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_resep_uom` FOREIGN KEY (`uom_id`) REFERENCES `uom` (`uom_id`) ON UPDATE CASCADE;
 
 --

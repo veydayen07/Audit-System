@@ -52,11 +52,15 @@ function setActiveHeader(moduleName) {
   document.querySelectorAll(".header-link").forEach((link) => {
     const isActive = link.dataset.headerLink === moduleName;
     if (isActive) {
-      link.classList.add("text-primary", "border-b-2", "border-primary", "pb-1", "font-bold", "scale-95", "duration-150");
+      link.classList.add("text-primary", "font-bold");
       link.classList.remove("text-on-surface-variant");
+      link.style.borderBottom = "2px solid var(--color-primary, #00288e)";
+      link.style.paddingBottom = "2px";
     } else {
-      link.classList.remove("text-primary", "border-b-2", "border-primary", "pb-1", "font-bold", "scale-95", "duration-150");
+      link.classList.remove("text-primary", "font-bold");
       link.classList.add("text-on-surface-variant");
+      link.style.borderBottom = "";
+      link.style.paddingBottom = "";
     }
   });
 }
