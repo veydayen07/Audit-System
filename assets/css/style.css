@@ -14,6 +14,7 @@
     --color-amber-50: oklch(98.7% 0.022 95.277);
     --color-amber-200: oklch(92.4% 0.12 95.746);
     --color-amber-600: oklch(66.6% 0.179 58.318);
+    --color-amber-700: oklch(55.5% 0.163 48.998);
     --color-amber-800: oklch(47.3% 0.137 46.201);
     --color-yellow-100: oklch(97.3% 0.071 103.193);
     --color-yellow-700: oklch(55.4% 0.135 66.442);
@@ -1063,6 +1064,9 @@
   :where(.divide-outline-variant > :not(:last-child)) {
     border-color: var(--color-outline-variant);
   }
+  .self-start {
+    align-self: flex-start;
+  }
   .truncate {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1806,6 +1810,9 @@
   .text-amber-600 {
     color: var(--color-amber-600);
   }
+  .text-amber-700 {
+    color: var(--color-amber-700);
+  }
   .text-amber-800 {
     color: var(--color-amber-800);
   }
@@ -1814,6 +1821,9 @@
   }
   .text-blue-700 {
     color: var(--color-blue-700);
+  }
+  .text-emerald-700 {
+    color: var(--color-emerald-700);
   }
   .text-error {
     color: var(--color-error);
@@ -2243,6 +2253,9 @@
     }
     .md\:justify-between {
       justify-content: space-between;
+    }
+    .md\:self-auto {
+      align-self: auto;
     }
     .md\:p-margin-desktop {
       padding: var(--spacing-margin-desktop);

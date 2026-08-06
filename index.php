@@ -187,6 +187,7 @@ ob_start();
                 <?php
                 $pages = [
                     'dashboard' => './page/dashboard.php',
+                    'reports' => './page/dashboard.php',
                     'masterItem' => './page/masterItem.php',
                     'itemCategory' => './page/itemCategory.php',
                     'item_category' => './page/itemCategory.php',
