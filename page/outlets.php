@@ -133,7 +133,7 @@ if (isset($_POST['deleteOutlet'])) {
                     </h3>
                     <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2">
                         <form method="get" action="" class="flex items-center gap-2" id="searchFilterForm">
-                            <input type="hidden" name="page" value="outlet">
+                            <input type="hidden" name="page" value="outlets">
                             <div class="relative">
                                 <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none">search</span>
                                 <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="Search outlet name or ID..."
@@ -150,7 +150,7 @@ if (isset($_POST['deleteOutlet'])) {
                             </select>
                             <button type="submit" class="h-9 px-4 bg-primary text-white text-sm font-bold rounded-lg hover:bg-[#001f70] transition-colors cursor-pointer">Filter</button>
                             <?php if (!empty($search)): ?>
-                                <a href="?page=outlet&per_page=<?= $perPage ?>"
+                                <a href="?page=outlets&per_page=<?= $perPage ?>"
                                     class="h-9 px-3 flex items-center rounded-lg border border-outline-variant text-sm text-on-surface-variant hover:bg-surface-container-high transition-colors">
                                     <span class="material-symbols-outlined text-[16px]">close</span>
                                 </a>
@@ -221,7 +221,7 @@ if (isset($_POST['deleteOutlet'])) {
                 <?php
                 $firstRow = $totalRows > 0 ? $offset + 1 : 0;
                 $lastRow  = min($offset + $perPage, $totalRows);
-                $baseParams = 'page=outlet';
+                $baseParams = 'page=outlets';
                 if (!empty($search)) $baseParams .= '&search=' . urlencode($search);
                 $baseParams .= '&per_page=' . $perPage;
 

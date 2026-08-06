@@ -1,6 +1,27 @@
 <?php
 include 'connection.php';
 
+// Pagination & Search settings
+$perPage     = isset($_GET['per_page']) ? max(10, min(200, (int)$_GET['per_page'])) : 50;
+$pageNo      = isset($_GET['p']) ? max(1, intval($_GET['p'])) : 1;
+$search      = isset($_GET['search']) ? trim($_GET['search']) : '';
+$searchEsc   = mysqli_real_escape_string($conn, $search);
+
+$whereClause = "";
+if (!empty($searchEsc)) {
+    $whereClause = "WHERE mi.item_number LIKE '%{$searchEsc}%' OR mi.item_desc LIKE '%{$searchEsc}%' OR o.outlet_name LIKE '%{$searchEsc}%' OR u.uom_name LIKE '%{$searchEsc}%' OR du.du_id LIKE '%{$searchEsc}%'";
+}
+
+$countRes   = dbQuery($conn, "SELECT COUNT(*) as total FROM data_usage AS du LEFT JOIN master_item AS mi ON du.item_id = mi.item_id LEFT JOIN uom AS u ON mi.base_uom_id = u.uom_id LEFT JOIN outlet AS o ON du.outlet_id = o.outlet_id {$whereClause}");
+$countRow   = mysqli_fetch_assoc($countRes);
+$totalRows  = intval($countRow['total'] ?? 0);
+$totalPages = max(1, (int)ceil($totalRows / $perPage));
+
+if ($pageNo > $totalPages) {
+    $pageNo = $totalPages;
+}
+$offset = max(0, ($pageNo - 1) * $perPage);
+
 // Fetch data_usage with related metadata
 $getAllDataUsage = dbQuery($conn, "SELECT
     du.du_id,
@@ -19,7 +40,9 @@ LEFT JOIN uom AS u
     ON mi.base_uom_id = u.uom_id
 LEFT JOIN outlet AS o
     ON du.outlet_id = o.outlet_id
-ORDER BY du.du_id DESC");
+{$whereClause}
+ORDER BY du.du_id DESC
+LIMIT {$perPage} OFFSET {$offset}");
 
 $getAllItem   = dbQuery($conn, "SELECT mi.item_id, mi.item_number, mi.item_desc, u.uom_name AS base_uom_name FROM master_item mi LEFT JOIN uom u ON mi.base_uom_id = u.uom_id ORDER BY mi.item_number");
 $getAllOutlet = dbQuery($conn, "SELECT outlet_id, outlet_name FROM outlet ORDER BY outlet_name");
@@ -205,13 +228,39 @@ if (isset($_POST['deleteDataUsage'])) {
 
             <!-- Existing UOM Table Card -->
             <div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm">
-                <div
-                    class="px-stack-lg py-stack-md border-b border-outline-variant flex items-center justify-between bg-slate-50">
+                <div class="px-stack-lg py-stack-md border-b border-outline-variant flex flex-col md:flex-row md:items-center md:justify-between gap-3 bg-slate-50">
                     <h3 class="font-h2 text-body-lg font-bold text-primary flex items-center gap-2">
                         <span class="material-symbols-outlined text-primary"
-                            style="font-variation-settings: 'FILL' 1">Inventory_2</span>
+                            style="font-variation-settings: 'FILL' 1">inventory_2</span>
                         Existing Data Usage Records
+                        <span class="ml-1 text-xs font-normal bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                            <?= number_format($totalRows) ?> records
+                        </span>
                     </h3>
+                    <form method="get" action="" class="flex items-center gap-2" id="searchFilterForm">
+                        <input type="hidden" name="page" value="dataUsage">
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none">search</span>
+                            <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="Search item, outlet..."
+                                class="h-9 pl-8 pr-3 w-56 border border-[#CBD5E1] rounded-lg text-sm focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none placeholder:text-slate-400">
+                        </div>
+                        <select name="per_page" id="perPageSelect"
+                            class="h-9 border border-[#CBD5E1] rounded-lg px-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none bg-white cursor-pointer"
+                            onchange="this.form.submit()">
+                            <?php foreach ([25, 50, 100, 200] as $opt): ?>
+                                <option value="<?= $opt ?>" <?= $perPage == $opt ? 'selected' : '' ?>>
+                                    <?= $opt ?> / page
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button type="submit" class="h-9 px-4 bg-primary text-white text-sm font-bold rounded-lg hover:bg-[#001f70] transition-colors cursor-pointer">Filter</button>
+                        <?php if (!empty($search)): ?>
+                            <a href="?page=dataUsage&per_page=<?= $perPage ?>"
+                                class="h-9 px-3 flex items-center rounded-lg border border-outline-variant text-sm text-on-surface-variant hover:bg-surface-container-high transition-colors">
+                                <span class="material-symbols-outlined text-[16px]">close</span>
+                            </a>
+                        <?php endif; ?>
+                    </form>
                 </div>
                 <!-- Pastikan div pembungkus memiliki lebar maksimal sesuai parent-nya (w-full) -->
                 <div class="overflow-x-auto w-full">
@@ -250,14 +299,18 @@ if (isset($_POST['deleteDataUsage'])) {
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-outline-variant">
-                            <?php while ($row = mysqli_fetch_assoc($getAllDataUsage)): ?>
+                            <?php
+                            $rowCount = 0;
+                            while ($row = mysqli_fetch_assoc($getAllDataUsage)):
+                                $rowCount++;
+                            ?>
                             <tr data-id="<?= htmlspecialchars($row['du_id']) ?>"
                                 data-item-id="<?= htmlspecialchars($row['item_id']) ?>"
                                 data-outlet-id="<?= htmlspecialchars($row['outlet_id']) ?>"
                                 data-qty="<?= htmlspecialchars($row['qty']) ?>"
                                 data-usage-date="<?= htmlspecialchars($row['usage_date']) ?>"
                                 class="hover:bg-surface-container-lowest">
-                                <td class="px-stack-lg py-4 text-on-surface-variant">
+                                <td class="px-stack-lg py-4 text-on-surface-variant font-medium">
                                     <?= htmlspecialchars($row['du_id']) ?></td>
                                 <td class="px-stack-lg py-4 text-on-surface-variant">
                                     <?= htmlspecialchars($row['item_number']) ?></td>
@@ -265,7 +318,7 @@ if (isset($_POST['deleteDataUsage'])) {
                                     <?= htmlspecialchars($row['item_desc']) ?></td>
                                 <td class="px-stack-lg py-4 text-on-surface-variant">
                                     <?= htmlspecialchars($row['uom_name']) ?></td>
-                                <td class="px-stack-lg py-4 text-on-surface-variant">
+                                <td class="px-stack-lg py-4 text-on-surface-variant font-semibold">
                                     <?= htmlspecialchars($row['qty']) ?></td>
                                 <td class="px-stack-lg py-4 text-on-surface-variant">
                                     <?= htmlspecialchars($row['outlet_name']) ?></td>
@@ -284,22 +337,95 @@ if (isset($_POST['deleteDataUsage'])) {
                                 </td>
                             </tr>
                             <?php endwhile; ?>
+                            <?php if ($rowCount === 0): ?>
+                                <tr>
+                                    <td colspan="8" class="px-stack-lg py-12 text-center text-on-surface-variant">
+                                        <span class="material-symbols-outlined text-4xl block mb-2 opacity-40">search_off</span>
+                                        No data usage records found<?= !empty($search) ? ' for &ldquo;' . htmlspecialchars($search) . '&rdquo;' : '' ?>.
+                                    </td>
+                                </tr>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </div>
 
                 <!-- Table Pagination/Footer -->
-                <div
-                    class="table-footer px-stack-lg py-4 flex items-center justify-between border-t border-outline-variant bg-surface-container-low rounded-b-xl">
-                    <span class="text-body-sm text-on-surface-variant">Showing records</span>
+                <?php
+                $firstRow   = $totalRows > 0 ? $offset + 1 : 0;
+                $lastRow    = min($offset + $perPage, $totalRows);
+                $baseParams = 'page=dataUsage';
+                if (!empty($search)) $baseParams .= '&search=' . urlencode($search);
+                $baseParams .= '&per_page=' . $perPage;
+
+                $windowSize = 5;
+                $half       = (int)floor($windowSize / 2);
+                $startWin   = max(1, min($pageNo - $half, $totalPages - $windowSize + 1));
+                $endWin     = min($totalPages, $startWin + $windowSize - 1);
+                ?>
+                <div class="table-footer px-stack-lg py-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-outline-variant bg-surface-container-low rounded-b-xl">
+                    <span class="text-body-sm text-on-surface-variant">
+                        Showing <span class="font-semibold text-on-surface"><?= number_format($firstRow) ?></span>
+                        &ndash;
+                        <span class="font-semibold text-on-surface"><?= number_format($lastRow) ?></span>
+                        of
+                        <span class="font-semibold text-on-surface"><?= number_format($totalRows) ?></span> records
+                        <?php if (!empty($search)): ?>
+                            <span class="text-primary">(filtered)</span>
+                        <?php endif; ?>
+                    </span>
+
                     <div class="flex items-center gap-1">
-                        <button class="p-2 rounded hover:bg-white text-on-surface-variant disabled:opacity-30" disabled>
-                            <span class="material-symbols-outlined">chevron_left</span>
-                        </button>
-                        <button class="w-8 h-8 rounded bg-primary text-white font-bold text-xs">1</button>
-                        <button class="p-2 rounded hover:bg-white text-on-surface-variant">
-                            <span class="material-symbols-outlined">chevron_right</span>
-                        </button>
+                        <!-- Prev -->
+                        <?php if ($pageNo > 1): ?>
+                            <a href="?<?= $baseParams ?>&p=<?= $pageNo - 1 ?>"
+                                class="p-2 rounded hover:bg-white text-on-surface-variant transition-colors">
+                                <span class="material-symbols-outlined">chevron_left</span>
+                            </a>
+                        <?php else: ?>
+                            <span class="p-2 rounded text-on-surface-variant opacity-30 cursor-default">
+                                <span class="material-symbols-outlined">chevron_left</span>
+                            </span>
+                        <?php endif; ?>
+
+                        <!-- First page + ellipsis -->
+                        <?php if ($startWin > 1): ?>
+                            <a href="?<?= $baseParams ?>&p=1"
+                                class="w-8 h-8 flex items-center justify-center rounded text-xs font-bold hover:bg-white text-on-surface-variant transition-colors">1</a>
+                            <?php if ($startWin > 2): ?>
+                                <span class="w-8 h-8 flex items-center justify-center text-xs text-on-surface-variant">&hellip;</span>
+                            <?php endif; ?>
+                        <?php endif; ?>
+
+                        <!-- Window pages -->
+                        <?php for ($pg = $startWin; $pg <= $endWin; $pg++): ?>
+                            <?php if ($pg === $pageNo): ?>
+                                <span class="w-8 h-8 flex items-center justify-center rounded bg-primary text-white font-bold text-xs"><?= $pg ?></span>
+                            <?php else: ?>
+                                <a href="?<?= $baseParams ?>&p=<?= $pg ?>"
+                                    class="w-8 h-8 flex items-center justify-center rounded text-xs font-bold hover:bg-white text-on-surface-variant transition-colors"><?= $pg ?></a>
+                            <?php endif; ?>
+                        <?php endfor; ?>
+
+                        <!-- Ellipsis + last page -->
+                        <?php if ($endWin < $totalPages): ?>
+                            <?php if ($endWin < $totalPages - 1): ?>
+                                <span class="w-8 h-8 flex items-center justify-center text-xs text-on-surface-variant">&hellip;</span>
+                            <?php endif; ?>
+                            <a href="?<?= $baseParams ?>&p=<?= $totalPages ?>"
+                                class="w-8 h-8 flex items-center justify-center rounded text-xs font-bold hover:bg-white text-on-surface-variant transition-colors"><?= $totalPages ?></a>
+                        <?php endif; ?>
+
+                        <!-- Next -->
+                        <?php if ($pageNo < $totalPages): ?>
+                            <a href="?<?= $baseParams ?>&p=<?= $pageNo + 1 ?>"
+                                class="p-2 rounded hover:bg-white text-on-surface-variant transition-colors">
+                                <span class="material-symbols-outlined">chevron_right</span>
+                            </a>
+                        <?php else: ?>
+                            <span class="p-2 rounded text-on-surface-variant opacity-30 cursor-default">
+                                <span class="material-symbols-outlined">chevron_right</span>
+                            </span>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>

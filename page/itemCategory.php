@@ -129,7 +129,7 @@ if (isset($_POST['deleteCategory'])) {
                         </span>
                     </h3>
                     <form method="get" action="" class="flex items-center gap-2" id="searchFilterForm">
-                        <input type="hidden" name="page" value="item_category">
+                        <input type="hidden" name="page" value="itemCategory">
                         <div class="relative">
                             <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none">search</span>
                             <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="Search category name or ID..."
@@ -146,7 +146,7 @@ if (isset($_POST['deleteCategory'])) {
                         </select>
                         <button type="submit" class="h-9 px-4 bg-primary text-white text-sm font-bold rounded-lg hover:bg-[#001f70] transition-colors cursor-pointer">Filter</button>
                         <?php if (!empty($search)): ?>
-                            <a href="?page=item_category&per_page=<?= $perPage ?>"
+                            <a href="?page=itemCategory&per_page=<?= $perPage ?>"
                                 class="h-9 px-3 flex items-center rounded-lg border border-outline-variant text-sm text-on-surface-variant hover:bg-surface-container-high transition-colors">
                                 <span class="material-symbols-outlined text-[16px]">close</span>
                             </a>
@@ -207,7 +207,7 @@ if (isset($_POST['deleteCategory'])) {
                 <?php
                 $firstRow = $totalRows > 0 ? $offset + 1 : 0;
                 $lastRow  = min($offset + $perPage, $totalRows);
-                $baseParams = 'page=item_category';
+                $baseParams = 'page=itemCategory';
                 if (!empty($search)) $baseParams .= '&search=' . urlencode($search);
                 $baseParams .= '&per_page=' . $perPage;
 
