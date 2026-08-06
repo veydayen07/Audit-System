@@ -116,11 +116,11 @@ ob_start();
                 </a>
             </li>
             <li>
-                <a data-module="audit"
+                <a data-module="recipe"
                     class="sidebar-link flex items-center gap-stack-sm p-stack-sm rounded-lg text-secondary hover:bg-secondary-container transition-colors"
-                    href="?page=audit">
-                    <span class="material-symbols-outlined">fact_check</span>
-                    Audit
+                    href="?page=recipe">
+                    <span class="material-symbols-outlined">library_books</span>
+                    Recipe
                 </a>
             </li>
             <li>
@@ -148,16 +148,7 @@ ob_start();
             </li>
         </ul>
         <div class="mt-auto pt-stack-md border-t border-outline-variant/30 flex flex-col gap-unit">
-            <a class="flex items-center gap-stack-sm p-stack-sm rounded-lg text-secondary hover:bg-secondary-container transition-colors"
-                href="?page=settings">
-                <span class="material-symbols-outlined">settings</span>
-                Settings
-            </a>
-            <a class="flex items-center gap-stack-sm p-stack-sm rounded-lg text-secondary hover:bg-secondary-container transition-colors"
-                href="?page=support">
-                <span class="material-symbols-outlined">help</span>
-                Support
-            </a>
+            
             <a class="flex items-center gap-stack-sm p-stack-sm rounded-lg text-error hover:bg-error-container/20 transition-colors"
                 href="logout.php">
                 <span class="material-symbols-outlined">logout</span>
@@ -172,13 +163,7 @@ ob_start();
             class="fixed top-0 right-0 w-full md:w-[calc(100%-16rem)]  bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-margin-desktop h-16 shadow-sm z-100">
             <div class="flex items-center gap-gutter">
                 <h2 class="font-h2 text-h2 text-primary font-bold md:hidden">AuditSystem</h2>
-                <div class="relative hidden sm:block">
-                    <span
-                        class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
-                    <input
-                        class="pl-10 pr-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg text-body-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none w-64 transition-all"
-                        placeholder="Search audits, data..." type="text" />
-                </div>
+               
             </div>
             <div class="flex items-center gap-stack-lg">
                 <nav class="hidden lg:flex gap-stack-lg">
@@ -188,20 +173,9 @@ ob_start();
                         href="?page=about">About us</a>
                 </nav>
                 <div class="flex items-center gap-stack-sm">
-                    <button
-                        class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors relative">
-                        <span class="material-symbols-outlined">notifications</span>
-                        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>
-                    </button>
-                    <button
-                        class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors relative">
-                        <span class="material-symbols-outlined">settings</span>
-                    </button>
-                    <button class="ml-stack-sm">
-                        <img class="w-8 h-8 rounded-full border border-outline-variant object-cover shadow-sm"
-                            data-alt="A professional headshot of a corporate auditor, sharply dressed in a dark blazer, set against a clean, bright minimalist background. The lighting is soft and even, typical of high-end enterprise profile avatars, conveying trust and competence."
-                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFvRpHXKuCI5V-mqotG55QddkyKp0i0_fJHqwurGvKcRmvUm7AxoFdF7Kcb36iSHall0sicllbaGRkQ1H-9_77By9IeKHNSpXfgWfShvZaPK4mkl_bbsXLSNMB08YL3J2oVlVkDtfss3-LZs-9yG6j0If5FgM8jYr-qI2pZ--GbUwuY9iWo1cCsq6yJ1wf53_7gqJkg2UyH2J2fmPBRBhUlmINVBkniValvrTKWRIpbcn6MZd5N3wDmQ" />
-                    </button>
+                    
+                  
+                    
                 </div>
             </div>
         </header>
@@ -221,7 +195,7 @@ ob_start();
                     'receiving' => './page/receiving.php',
                     'movement' => './page/movement.php',
                     'soh' => './page/soh.php',
-                    'audit' => './page/audit.php',
+                    'recipe' => './page/recipe.php',
                     'dataUsage' => './page/dataUsage.php',
                     'sales' => './page/sales.php',
                     'settings' => './page/settings.php',
