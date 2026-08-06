@@ -1,0 +1,156 @@
+/* Scope all styles under .chandra-wrapper to avoid overriding parent Audit System layout */
+.chandra-wrapper * {
+  box-sizing: border-box;
+  font-family: "Courier New", Courier, monospace;
+}
+
+.chandra-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background-color: #fff;
+  color: #333;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* Header */
+.chandra-wrapper .main-header {
+  background-color: #222;
+  color: #ccc;
+  padding: 15px 20px;
+  font-size: 1.1rem;
+}
+
+/* Layout Utama */
+.chandra-wrapper .main-container {
+  display: flex;
+  flex: 1;
+  min-height: 450px;
+}
+
+/* Sidebar */
+.chandra-wrapper .sidebar {
+  width: 220px;
+  background-color: #f4f4f6;
+  border-right: 2px solid #ddd;
+  padding: 20px 15px;
+  flex-shrink: 0;
+}
+
+.chandra-wrapper .nav-menu a {
+  display: block;
+  color: #3a75c4;
+  text-decoration: none;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.chandra-wrapper .nav-menu a:hover,
+.chandra-wrapper .nav-menu a.active {
+  text-decoration: underline;
+  font-weight: bold;
+}
+
+/* Area Konten */
+.chandra-wrapper .content-area {
+  flex: 1;
+  padding: 30px;
+  background-color: #fff;
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+/* Kotak Biodata (Card) */
+.chandra-wrapper .card {
+  background-color: #f8f8f8;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 25px;
+  width: 100%;
+  max-width: 600px;
+}
+
+.chandra-wrapper .card h3 {
+  text-align: center;
+  margin-bottom: 25px;
+  font-weight: normal;
+  font-size: 1rem;
+}
+
+/* Tabel di dalam Biodata */
+.chandra-wrapper .biodata-table {
+  width: 100%;
+  max-width: 350px;
+  margin: 0 auto;
+  border-collapse: collapse;
+}
+
+.chandra-wrapper .biodata-table td {
+  padding: 4px 8px;
+  font-size: 0.95rem;
+}
+
+.chandra-wrapper .biodata-table td:nth-child(1) {
+  width: 70px;
+}
+.chandra-wrapper .biodata-table td:nth-child(2) {
+  width: 20px;
+}
+
+/* Wrapper untuk membagi area foto dan tabel */
+.chandra-wrapper .biodata-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Container Foto */
+.chandra-wrapper .profile-photo-container {
+  width: 150px;
+  height: 150px;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 2px solid #ddd;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  background-color: #eee;
+}
+
+/* Pengaturan Gambar */
+.chandra-wrapper .profile-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Footer */
+.chandra-wrapper .site-footer {
+  text-align: center;
+  padding: 15px 0;
+  margin-top: 20px;
+  border-top: 1px solid #94a3b8;
+  border-bottom: 1px solid #94a3b8;
+  background-color: #ffffff;
+  width: 100%;
+}
+
+.chandra-wrapper .site-footer p {
+  margin: 0;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 1.1em;
+  color: #1e293b;
+}
+
+@media (min-width: 576px) {
+  .chandra-wrapper .biodata-wrapper {
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 30px;
+  }
+}

@@ -11,5 +11,6 @@ if (!$conn) {
     die("Connection failed: " . mysqli_connect_error());
 }
 
+require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/function.php';
 

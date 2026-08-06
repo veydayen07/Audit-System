@@ -1,7 +1,30 @@
 <?php
 include 'connection.php';
 
-$queryGetClass = dbQuery($conn, "SELECT * FROM item_class");
+$search    = isset($_GET['search']) ? trim($_GET['search']) : '';
+$searchEsc = mysqli_real_escape_string($conn, $search);
+
+$pageNo  = isset($_GET['p']) ? max(1, intval($_GET['p'])) : 1;
+$perPage = 50;
+
+$whereClause = "";
+if (!empty($searchEsc)) {
+    $whereClause = "WHERE itemclass_name LIKE '%{$searchEsc}%' OR itemclass_id LIKE '%{$searchEsc}%'";
+}
+
+$countRes   = dbQuery($conn, "SELECT COUNT(*) as total FROM item_class {$whereClause}");
+$countRow   = mysqli_fetch_assoc($countRes);
+$totalRows  = intval($countRow['total'] ?? 0);
+$totalPages = max(1, ceil($totalRows / $perPage));
+
+if ($pageNo > $totalPages) {
+    $pageNo = $totalPages;
+}
+$offset = max(0, ($pageNo - 1) * $perPage);
+
+$queryGetClass = dbQuery($conn, "SELECT * FROM item_class {$whereClause} ORDER BY itemclass_id DESC LIMIT {$perPage} OFFSET {$offset}");
+$startRow = $totalRows > 0 ? $offset + 1 : 0;
+$endRow   = min($offset + $perPage, $totalRows);
 
 if (isset($_POST['addClass'])) {
     $itemclass_name = getInput($conn, 'inputClass');
@@ -100,27 +123,24 @@ if (isset($_POST['deleteClass'])) {
             <div
                 class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm">
                 <div
-                    class="px-stack-lg py-stack-md border-b border-outline-variant flex items-center justify-between bg-slate-50">
-                    <h3
-                        class="font-h2 text-body-lg font-bold text-primary flex items-center gap-2">
-                        <span
-                            class="material-symbols-outlined text-primary"
+                    class="px-stack-lg py-stack-md border-b border-outline-variant flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-50">
+                    <h3 class="font-h2 text-body-lg font-bold text-primary flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary"
                             style="font-variation-settings: 'FILL' 1">inventory</span>
-                        Existing Classes
+                        Existing Item Classes <span class="text-xs font-normal text-on-surface-variant">(Total: <?= number_format($totalRows) ?> items)</span>
                     </h3>
-                    <!-- <div class="flex items-center gap-2">
-                        <button
-                            class="flex items-center gap-1 text-on-surface-variant hover:text-primary font-label-caps text-label-caps transition-colors">
-                            <span class="material-symbols-outlined text-sm">filter_list</span>
-                            FILTER
-                        </button>
-                        <span class="text-outline-variant px-1">|</span>
-                        <button
-                            class="flex items-center gap-1 text-on-surface-variant hover:text-primary font-label-caps text-label-caps transition-colors">
-                            <span class="material-symbols-outlined text-sm">download</span>
-                            EXPORT
-                        </button>
-                    </div> -->
+                    <form method="get" action="" class="flex items-center gap-2 w-full sm:w-auto">
+                        <input type="hidden" name="page" value="itemClass">
+                        <div class="relative flex-1 sm:w-64">
+                            <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="Search class name or ID..."
+                                class="w-full h-9 pl-9 pr-3 text-xs border border-[#CBD5E1] rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none bg-white">
+                            <span class="material-symbols-outlined absolute left-2.5 top-2 text-slate-400 text-sm">search</span>
+                        </div>
+                        <?php if (!empty($search)): ?>
+                            <a href="?page=itemClass" class="px-3 py-1.5 text-xs bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors">Reset</a>
+                        <?php endif; ?>
+                        <button type="submit" class="px-4 py-1.5 text-xs bg-primary text-white font-bold rounded-lg hover:bg-[#001f70] transition-colors cursor-pointer">Search</button>
+                    </form>
                 </div>
                 <div class="overflow-x-auto">
                     <table id="itemTable" class="w-full text-left border-collapse">
@@ -146,57 +166,77 @@ if (isset($_POST['deleteClass'])) {
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-outline-variant">
-
-                            <?php
-
-                            // Fetch data from the database and populate the table
-                            while ($row = mysqli_fetch_assoc($queryGetClass)) {
-                                echo "<tr>";
-                                echo "<td class='px-stack-lg py-4 text-on-surface-variant'>" . $row['itemclass_id'] . "</td>";
-                                echo "<td class='px-stack-lg py-4 text-on-surface-variant'>" . $row['itemclass_name'] . "</td>";
-                                echo "<td class='px-stack-lg py-4 text-on-surface-variant'>" . $row['created_at'] . "</td>";
-                                echo "<td class='px-stack-lg py-4 text-on-surface-variant text-right flex justify-end gap-2.5'>";
-                                echo "<button class='edit-btn text-primary hover:text-primary/80 cursor-pointer'>";
-                                echo "<span class='material-symbols-outlined !text-3xl'>edit</span>";
-                                echo "</button>";
-                                echo "<button class='delete-btn text-error hover:text-error/80 cursor-pointer'>";
-                                echo "<span class='material-symbols-outlined !text-3xl'>delete</span>";
-                                echo "</button>";
-                                echo "</td>";
-                                echo "</tr>";
-                            }
-                            ?>
-
+                            <?php if ($totalRows === 0): ?>
+                                <tr>
+                                    <td colspan="4" class="text-center py-8 text-on-surface-variant italic">No item classes found.</td>
+                                </tr>
+                            <?php else: ?>
+                                <?php
+                                while ($row = mysqli_fetch_assoc($queryGetClass)) {
+                                    echo "<tr>";
+                                    echo "<td class='px-stack-lg py-4 text-on-surface-variant'>" . htmlspecialchars($row['itemclass_id']) . "</td>";
+                                    echo "<td class='px-stack-lg py-4 text-on-surface-variant'>" . htmlspecialchars($row['itemclass_name']) . "</td>";
+                                    echo "<td class='px-stack-lg py-4 text-on-surface-variant'>" . htmlspecialchars($row['created_at']) . "</td>";
+                                    echo "<td class='px-stack-lg py-4 text-on-surface-variant text-right flex justify-end gap-2.5'>";
+                                    echo "<button class='edit-btn text-primary hover:text-primary/80 cursor-pointer'>";
+                                    echo "<span class='material-symbols-outlined !text-3xl'>edit</span>";
+                                    echo "</button>";
+                                    echo "<button class='delete-btn text-error hover:text-error/80 cursor-pointer'>";
+                                    echo "<span class='material-symbols-outlined !text-3xl'>delete</span>";
+                                    echo "</button>";
+                                    echo "</td>";
+                                    echo "</tr>";
+                                }
+                                ?>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </div>
+
                 <!-- Table Pagination/Footer -->
                 <div
-                    class="table-footer px-stack-lg py-4 flex items-center justify-between border-t border-outline-variant bg-surface-container-low rounded-b-xl">
-                    <span class="text-body-sm text-on-surface-variant">Showing 4 of 24 records</span>
-                    <div class="flex items-center gap-1">
-                        <button
-                            class="p-2 rounded hover:bg-white text-on-surface-variant disabled:opacity-30"
-                            disabled="">
-                            <span class="material-symbols-outlined">chevron_left</span>
-                        </button>
-                        <button
-                            class="w-8 h-8 rounded bg-primary text-white font-bold text-xs">
-                            1
-                        </button>
-                        <button
-                            class="w-8 h-8 rounded hover:bg-white text-on-surface-variant text-xs">
-                            2
-                        </button>
-                        <button
-                            class="w-8 h-8 rounded hover:bg-white text-on-surface-variant text-xs">
-                            3
-                        </button>
-                        <button
-                            class="p-2 rounded hover:bg-white text-on-surface-variant">
-                            <span class="material-symbols-outlined">chevron_right</span>
-                        </button>
-                    </div>
+                    class="table-footer px-stack-lg py-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-outline-variant bg-surface-container-low rounded-b-xl">
+                    <span class="text-body-sm text-on-surface-variant">
+                        Showing <span class="font-bold text-primary"><?= number_format($startRow) ?></span> to <span class="font-bold text-primary"><?= number_format($endRow) ?></span> of <span class="font-bold text-primary"><?= number_format($totalRows) ?></span> records
+                    </span>
+                    <?php if ($totalPages > 1): ?>
+                        <div class="flex items-center gap-1">
+                            <?php if ($pageNo > 1): ?>
+                                <a href="?page=itemClass&p=<?= $pageNo - 1 ?><?= !empty($search) ? '&search=' . urlencode($search) : '' ?>"
+                                    class="p-2 rounded hover:bg-white text-on-surface-variant flex items-center justify-center">
+                                    <span class="material-symbols-outlined">chevron_left</span>
+                                </a>
+                            <?php else: ?>
+                                <button class="p-2 rounded opacity-30 cursor-not-allowed text-on-surface-variant" disabled>
+                                    <span class="material-symbols-outlined">chevron_left</span>
+                                </button>
+                            <?php endif; ?>
+
+                            <?php
+                            $startP = max(1, $pageNo - 2);
+                            $endP   = min($totalPages, $pageNo + 2);
+                            if ($startP > 1) echo '<span class="px-1 text-xs text-slate-400">...</span>';
+                            for ($p = $startP; $p <= $endP; $p++):
+                            ?>
+                                <a href="?page=itemClass&p=<?= $p ?><?= !empty($search) ? '&search=' . urlencode($search) : '' ?>"
+                                    class="w-8 h-8 rounded flex items-center justify-center text-xs font-bold transition-colors <?= $p === $pageNo ? 'bg-primary text-white' : 'hover:bg-white text-on-surface-variant border border-slate-200' ?>">
+                                    <?= $p ?>
+                                </a>
+                            <?php endfor; ?>
+                            <?php if ($endP < $totalPages) echo '<span class="px-1 text-xs text-slate-400">...</span>'; ?>
+
+                            <?php if ($pageNo < $totalPages): ?>
+                                <a href="?page=itemClass&p=<?= $pageNo + 1 ?><?= !empty($search) ? '&search=' . urlencode($search) : '' ?>"
+                                    class="p-2 rounded hover:bg-white text-on-surface-variant flex items-center justify-center">
+                                    <span class="material-symbols-outlined">chevron_right</span>
+                                </a>
+                            <?php else: ?>
+                                <button class="p-2 rounded opacity-30 cursor-not-allowed text-on-surface-variant" disabled>
+                                    <span class="material-symbols-outlined">chevron_right</span>
+                                </button>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
             <!-- Informational Section -->

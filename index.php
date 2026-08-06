@@ -1,4 +1,5 @@
 <?php
+require_once 'auth.php';
 ob_start();
 ?>
 
@@ -140,9 +141,9 @@ ob_start();
             </li>
             <li>
                 <a class="flex items-center gap-stack-sm p-stack-sm rounded-lg text-secondary hover:bg-secondary-container transition-colors"
-                    href="?page=reports">
-                    <span class="material-symbols-outlined">assessment</span>
-                    Reports
+                    href="?page=about">
+                    <span class="material-symbols-outlined">info</span>
+                    About us
                 </a>
             </li>
         </ul>
@@ -156,6 +157,11 @@ ob_start();
                 href="?page=support">
                 <span class="material-symbols-outlined">help</span>
                 Support
+            </a>
+            <a class="flex items-center gap-stack-sm p-stack-sm rounded-lg text-error hover:bg-error-container/20 transition-colors"
+                href="logout.php">
+                <span class="material-symbols-outlined">logout</span>
+                Logout
             </a>
         </div>
     </nav>
@@ -179,7 +185,7 @@ ob_start();
                     <a class="text-primary border-b-2 border-primary pb-1 font-body-sm text-body-sm hover:text-primary transition-all scale-95 duration-150"
                         href="?page=dashboard">Dashboard</a>
                     <a class="text-on-surface-variant font-body-sm text-body-sm hover:text-primary transition-all"
-                        href="?page=reports">Reports</a>
+                        href="?page=about">About us</a>
                 </nav>
                 <div class="flex items-center gap-stack-sm">
                     <button
@@ -218,12 +224,30 @@ ob_start();
                     'audit' => './page/audit.php',
                     'dataUsage' => './page/dataUsage.php',
                     'sales' => './page/sales.php',
-                    'reports' => './page/reports.php',
                     'settings' => './page/settings.php',
-                    'support' => './page/support.php'
+                    'support' => './page/support.php',
+                    'about' => './page/about-us/index.php',
                 ];
+
+                $biodataPages = [
+                    'dayen' => './page/about-us/veydayen/index.php',
+                    'chandra' => './page/about-us/chandra/index.php',
+                    'akbar' => './page/about-us/akbar/biodata.php',
+                    'wisdom' => './page/about-us/Wisdom/biodata.php',
+                    'theresa' => './page/about-us/theresa/biodata.php',
+                    'dewa' => './page/about-us/Dewanto/HOME.php',
+                ];
+
                 $pagekey = $_GET['page'] ?? 'dashboard';
-                if (array_key_exists($pagekey, $pages)) {
+                $nama = $_GET['nama'] ?? '';
+
+                if ($pagekey === 'about' && !empty($nama)) {
+                    if (array_key_exists($nama, $biodataPages) && file_exists($biodataPages[$nama])) {
+                        include $biodataPages[$nama];
+                    } else {
+                        echo "<h1>Biodata tidak ditemukan</h1>";
+                    }
+                } elseif (array_key_exists($pagekey, $pages)) {
                     include $pages[$pagekey];
                 } else {
                     echo "<h1>Page not found</h1>";

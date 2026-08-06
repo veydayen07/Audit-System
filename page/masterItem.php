@@ -1,6 +1,27 @@
 <?php
 include 'connection.php';
 
+$search    = isset($_GET['search']) ? trim($_GET['search']) : '';
+$searchEsc = mysqli_real_escape_string($conn, $search);
+
+$perPage  = isset($_GET['per_page']) ? max(10, min(200, (int)$_GET['per_page'])) : 50;
+$pageNo   = isset($_GET['p']) ? max(1, intval($_GET['p'])) : 1;
+
+$whereClause = "";
+if (!empty($searchEsc)) {
+    $whereClause = "WHERE m.item_number LIKE '%{$searchEsc}%' OR m.item_desc LIKE '%{$searchEsc}%' OR c.itemclass_name LIKE '%{$searchEsc}%' OR cat.item_category_name LIKE '%{$searchEsc}%' OR o.outlet_name LIKE '%{$searchEsc}%'";
+}
+
+$countRes   = dbQuery($conn, "SELECT COUNT(*) as total FROM master_item m LEFT JOIN item_class c ON m.itemclass_id = c.itemclass_id LEFT JOIN uom bu ON m.base_uom_id = bu.uom_id LEFT JOIN uom pu ON m.purch_uom_id = pu.uom_id LEFT JOIN item_category cat ON m.item_category_id = cat.item_category_id LEFT JOIN outlet o ON m.outlet_id = o.outlet_id {$whereClause}");
+$countRow   = mysqli_fetch_assoc($countRes);
+$totalRows  = intval($countRow['total'] ?? 0);
+$totalPages = max(1, (int)ceil($totalRows / $perPage));
+
+if ($pageNo > $totalPages) {
+    $pageNo = $totalPages;
+}
+$offset = max(0, ($pageNo - 1) * $perPage);
+
 $getMasterItem = dbQuery(
     $conn,
     "SELECT
@@ -32,8 +53,12 @@ $getMasterItem = dbQuery(
         ON m.item_category_id = cat.item_category_id
     LEFT JOIN outlet o
         ON m.outlet_id = o.outlet_id
-    ORDER BY m.created_at DESC"
+    {$whereClause}
+    ORDER BY m.item_id DESC LIMIT {$perPage} OFFSET {$offset}"
 );
+
+$startRow = $totalRows > 0 ? $offset + 1 : 0;
+$endRow   = min($offset + $perPage, $totalRows);
 
 if (isset($_POST['addMasterItem'])) {
     $item_number      = getInput($conn, 'input_item_number');
@@ -356,23 +381,47 @@ while ($row = mysqli_fetch_assoc($result)) {
                 </div>
             </div>
 
-            <!-- Existing UOM Table Card -->
+            <!-- Existing Master Item Table Card -->
             <div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm">
                 <div
-                    class="px-stack-lg py-stack-md border-b border-outline-variant flex items-center justify-between bg-slate-50">
+                    class="px-stack-lg py-stack-md border-b border-outline-variant flex flex-col md:flex-row md:items-center md:justify-between gap-3 bg-slate-50">
                     <h3 class="font-h2 text-body-lg font-bold text-primary flex items-center gap-2">
                         <span class="material-symbols-outlined text-primary"
-                            style="font-variation-settings: 'FILL' 1">Inventory_2</span>
+                            style="font-variation-settings: 'FILL' 1">inventory_2</span>
                         Existing Master Item Records
+                        <span class="ml-1 text-xs font-normal bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                            <?= number_format($totalRows) ?> records
+                        </span>
                     </h3>
+                    <form method="get" action="" class="flex items-center gap-2" id="searchFilterForm">
+                        <input type="hidden" name="page" value="masterItem">
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none">search</span>
+                            <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="Search number, desc, class..."
+                                class="h-9 pl-8 pr-3 w-56 border border-[#CBD5E1] rounded-lg text-sm focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none placeholder:text-slate-400">
+                        </div>
+                        <select name="per_page" id="perPageSelect"
+                            class="h-9 border border-[#CBD5E1] rounded-lg px-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary transition-all outline-none bg-white cursor-pointer"
+                            onchange="this.form.submit()">
+                            <?php foreach ([25, 50, 100, 200] as $opt): ?>
+                                <option value="<?= $opt ?>" <?= $perPage == $opt ? 'selected' : '' ?>>
+                                    <?= $opt ?> / page
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button type="submit" class="h-9 px-4 bg-primary text-white text-sm font-bold rounded-lg hover:bg-[#001f70] transition-colors cursor-pointer">Filter</button>
+                        <?php if (!empty($search)): ?>
+                            <a href="?page=masterItem&per_page=<?= $perPage ?>"
+                                class="h-9 px-3 flex items-center rounded-lg border border-outline-variant text-sm text-on-surface-variant hover:bg-surface-container-high transition-colors">
+                                <span class="material-symbols-outlined text-[16px]">close</span>
+                            </a>
+                        <?php endif; ?>
+                    </form>
                 </div>
-                <!-- Pastikan div pembungkus memiliki lebar maksimal sesuai parent-nya (w-full) -->
                 <div class="overflow-x-auto w-full">
-                    <!-- Tambahkan min-w-max dan whitespace-nowrap di sini -->
                     <table id="uomTable" class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-surface-container-low border-b border-outline-variant">
-                                <!-- Anda bisa tetap menyimpan text-nowrap di <th>, atau membiarkan whitespace-nowrap di <table> mengambil alih -->
                                 <th
                                     class="px-stack-lg py-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider whitespace-nowrap">
                                     Item Number
@@ -423,56 +472,126 @@ while ($row = mysqli_fetch_assoc($result)) {
                                 </th>
                             </tr>
                         </thead>
-                        <!-- Contoh implementasi untuk Body -->
                         <tbody>
-                            <?php
-                            while ($row = mysqli_fetch_assoc($getMasterItem)) {
-                                echo '<tr class="border-b border-outline-variant">';
-                                echo '<td class="hidden item-id">' . htmlspecialchars($row['item_id']) . '</td>';
-                                echo '<td class="hidden item-class-id">' . htmlspecialchars($row['itemclass_id']) . '</td>';
-                                echo '<td class="hidden base-uom-id">' . htmlspecialchars($row['base_uom_id']) . '</td>';
-                                echo '<td class="hidden purchase-uom-id">' . htmlspecialchars($row['purch_uom_id']) . '</td>';
-                                echo '<td class="hidden category-id">' . htmlspecialchars($row['item_category_id']) . '</td>';
-                                echo '<td class="hidden outlet-id">' . htmlspecialchars($row['outlet_id']) . '</td>';
-                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['item_number']) . '</td>';
-                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['item_desc']) . '</td>';
-                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['itemclass_name']) . '</td>';
-                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['base_uom_name']) . '</td>';
-                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['purch_uom_name']) . '</td>';
-                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['qty_purch_uom']) . '</td>';
-                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['standart_cost']) . '</td>';
-                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['current_cost']) . '</td>';
-                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['price_list']) . '</td>';
-                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['item_category_name']) . '</td>';
-                                echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['outlet_name']) . '</td>';
-                                echo "<td class='px-stack-lg py-4 text-on-surface-variant text-right flex justify-end gap-2.5'>";
-                                echo "<button type='button' class='edit-btn text-primary hover:text-primary/80 cursor-pointer'>";
-                                echo "<span class='material-symbols-outlined !text-3xl'>edit</span>";
-                                echo "</button>";
-                                echo "<button type='button' class='delete-btn text-error hover:text-error/80 cursor-pointer'>";
-                                echo "<span class='material-symbols-outlined !text-3xl'>delete</span>";
-                                echo "</button>";
-                                echo "</td>";
-                                echo '</tr>';
-                            }
-                            ?>
-
+                            <?php if ($totalRows === 0): ?>
+                                <tr>
+                                    <td colspan="12" class="text-center py-8 text-on-surface-variant italic">No master items found.</td>
+                                </tr>
+                            <?php else: ?>
+                                <?php
+                                while ($row = mysqli_fetch_assoc($getMasterItem)) {
+                                    echo '<tr class="border-b border-outline-variant">';
+                                    echo '<td class="hidden item-id">' . htmlspecialchars($row['item_id']) . '</td>';
+                                    echo '<td class="hidden item-class-id">' . htmlspecialchars($row['itemclass_id']) . '</td>';
+                                    echo '<td class="hidden base-uom-id">' . htmlspecialchars($row['base_uom_id']) . '</td>';
+                                    echo '<td class="hidden purchase-uom-id">' . htmlspecialchars($row['purch_uom_id']) . '</td>';
+                                    echo '<td class="hidden category-id">' . htmlspecialchars($row['item_category_id']) . '</td>';
+                                    echo '<td class="hidden outlet-id">' . htmlspecialchars($row['outlet_id']) . '</td>';
+                                    echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['item_number']) . '</td>';
+                                    echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['item_desc']) . '</td>';
+                                    echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['itemclass_name']) . '</td>';
+                                    echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['base_uom_name']) . '</td>';
+                                    echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['purch_uom_name']) . '</td>';
+                                    echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['qty_purch_uom']) . '</td>';
+                                    echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['standart_cost']) . '</td>';
+                                    echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['current_cost']) . '</td>';
+                                    echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['price_list']) . '</td>';
+                                    echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['item_category_name']) . '</td>';
+                                    echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['outlet_name']) . '</td>';
+                                    echo "<td class='px-stack-lg py-4 text-on-surface-variant text-right flex justify-end gap-2.5'>";
+                                    echo "<button type='button' class='edit-btn text-primary hover:text-primary/80 cursor-pointer'>";
+                                    echo "<span class='material-symbols-outlined !text-3xl'>edit</span>";
+                                    echo "</button>";
+                                    echo "<button type='button' class='delete-btn text-error hover:text-error/80 cursor-pointer'>";
+                                    echo "<span class='material-symbols-outlined !text-3xl'>delete</span>";
+                                    echo "</button>";
+                                    echo "</td>";
+                                    echo '</tr>';
+                                }
+                                ?>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </div>
 
                 <!-- Table Pagination/Footer -->
+                <?php
+                $firstRow = $totalRows > 0 ? $offset + 1 : 0;
+                $lastRow  = min($offset + $perPage, $totalRows);
+                $baseParams = 'page=masterItem';
+                if (!empty($search)) $baseParams .= '&search=' . urlencode($search);
+                $baseParams .= '&per_page=' . $perPage;
+
+                $windowSize = 5;
+                $half       = (int)floor($windowSize / 2);
+                $startWin   = max(1, min($pageNo - $half, $totalPages - $windowSize + 1));
+                $endWin     = min($totalPages, $startWin + $windowSize - 1);
+                ?>
                 <div
-                    class="table-footer px-stack-lg py-4 flex items-center justify-between border-t border-outline-variant bg-surface-container-low rounded-b-xl">
-                    <span class="text-body-sm text-on-surface-variant">Showing records</span>
+                    class="table-footer px-stack-lg py-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-outline-variant bg-surface-container-low rounded-b-xl">
+                    <span class="text-body-sm text-on-surface-variant">
+                        Showing <span class="font-semibold text-on-surface"><?= number_format($firstRow) ?></span>
+                        &ndash;
+                        <span class="font-semibold text-on-surface"><?= number_format($lastRow) ?></span>
+                        of
+                        <span class="font-semibold text-on-surface"><?= number_format($totalRows) ?></span> records
+                        <?php if (!empty($search)): ?>
+                            <span class="text-primary">(filtered)</span>
+                        <?php endif; ?>
+                    </span>
+
                     <div class="flex items-center gap-1">
-                        <button class="p-2 rounded hover:bg-white text-on-surface-variant disabled:opacity-30" disabled>
-                            <span class="material-symbols-outlined">chevron_left</span>
-                        </button>
-                        <button class="w-8 h-8 rounded bg-primary text-white font-bold text-xs">1</button>
-                        <button class="p-2 rounded hover:bg-white text-on-surface-variant">
-                            <span class="material-symbols-outlined">chevron_right</span>
-                        </button>
+                        <!-- Prev -->
+                        <?php if ($pageNo > 1): ?>
+                            <a href="?<?= $baseParams ?>&p=<?= $pageNo - 1 ?>"
+                                class="p-2 rounded hover:bg-white text-on-surface-variant transition-colors">
+                                <span class="material-symbols-outlined">chevron_left</span>
+                            </a>
+                        <?php else: ?>
+                            <span class="p-2 rounded text-on-surface-variant opacity-30 cursor-default">
+                                <span class="material-symbols-outlined">chevron_left</span>
+                            </span>
+                        <?php endif; ?>
+
+                        <!-- First page + ellipsis -->
+                        <?php if ($startWin > 1): ?>
+                            <a href="?<?= $baseParams ?>&p=1"
+                                class="w-8 h-8 flex items-center justify-center rounded text-xs font-bold hover:bg-white text-on-surface-variant transition-colors">1</a>
+                            <?php if ($startWin > 2): ?>
+                                <span class="w-8 h-8 flex items-center justify-center text-xs text-on-surface-variant">&hellip;</span>
+                            <?php endif; ?>
+                        <?php endif; ?>
+
+                        <!-- Window pages -->
+                        <?php for ($pg = $startWin; $pg <= $endWin; $pg++): ?>
+                            <?php if ($pg === $pageNo): ?>
+                                <span class="w-8 h-8 flex items-center justify-center rounded bg-primary text-white font-bold text-xs"><?= $pg ?></span>
+                            <?php else: ?>
+                                <a href="?<?= $baseParams ?>&p=<?= $pg ?>"
+                                    class="w-8 h-8 flex items-center justify-center rounded text-xs font-bold hover:bg-white text-on-surface-variant transition-colors"><?= $pg ?></a>
+                            <?php endif; ?>
+                        <?php endfor; ?>
+
+                        <!-- Ellipsis + last page -->
+                        <?php if ($endWin < $totalPages): ?>
+                            <?php if ($endWin < $totalPages - 1): ?>
+                                <span class="w-8 h-8 flex items-center justify-center text-xs text-on-surface-variant">&hellip;</span>
+                            <?php endif; ?>
+                            <a href="?<?= $baseParams ?>&p=<?= $totalPages ?>"
+                                class="w-8 h-8 flex items-center justify-center rounded text-xs font-bold hover:bg-white text-on-surface-variant transition-colors"><?= $totalPages ?></a>
+                        <?php endif; ?>
+
+                        <!-- Next -->
+                        <?php if ($pageNo < $totalPages): ?>
+                            <a href="?<?= $baseParams ?>&p=<?= $pageNo + 1 ?>"
+                                class="p-2 rounded hover:bg-white text-on-surface-variant transition-colors">
+                                <span class="material-symbols-outlined">chevron_right</span>
+                            </a>
+                        <?php else: ?>
+                            <span class="p-2 rounded text-on-surface-variant opacity-30 cursor-default">
+                                <span class="material-symbols-outlined">chevron_right</span>
+                            </span>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>

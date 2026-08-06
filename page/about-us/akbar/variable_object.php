@@ -1,0 +1,24 @@
+<?php
+$murid = new \stdClass;
+$murid->nama = "mochamad akbar ramadhani";
+$murid->usia = 22;
+$murid->hobi = array("berenang", "Bermain Bola");
+
+// Wrapper div agar teks rapi turun ke bawah (tidak menyamping dan berantakan)
+echo "<div style='text-align: left; width: 100%; display: block; font-family: Arial, sans-serif;'>";
+
+    // Menampilkan Nama (Besar & Tebal)
+    echo "<h2 style='margin-bottom: 10px; font-size: 18pt; color: #000;'>$murid->nama</h2>";
+
+    // Menampilkan Usia
+    echo "<p style='font-size: 13pt; margin-bottom: 8px; color: #333;'>Berusia $murid->usia tahun</p>";
+
+    // PERBAIKAN: Memanggil hobi langsung dari objek $murid tanpa double 'murid'
+    echo "<p style='font-size: 13pt; color: #333;'>Hobinya : ";
+    echo $murid->hobi[0]; // Di sini sudah diperbaiki
+    echo " dan ";
+    echo $murid->hobi[1];
+    echo "</p>";
+
+echo "</div>";
+?>

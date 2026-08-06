@@ -1,6 +1,7 @@
 <?php
+require_once 'auth.php';
 require_once 'connection.php';
-session_start();
+
 
 $message = '';
 $messageClass = '';

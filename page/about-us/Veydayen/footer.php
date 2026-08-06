@@ -1,0 +1,1 @@
+<footer>Copyright - Veydayen Fatzla Al Fiansyach</footer>
