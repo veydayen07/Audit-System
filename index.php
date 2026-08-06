@@ -140,7 +140,8 @@ ob_start();
                 </a>
             </li>
             <li>
-                <a class="flex items-center gap-stack-sm p-stack-sm rounded-lg text-secondary hover:bg-secondary-container transition-colors"
+                <a data-module="about"
+                    class="sidebar-link flex items-center gap-stack-sm p-stack-sm rounded-lg text-secondary hover:bg-secondary-container transition-colors"
                     href="?page=about">
                     <span class="material-symbols-outlined">info</span>
                     About us
@@ -167,9 +168,11 @@ ob_start();
             </div>
             <div class="flex items-center gap-stack-lg">
                 <nav class="hidden lg:flex gap-stack-lg">
-                    <a class="text-primary border-b-2 border-primary pb-1 font-body-sm text-body-sm hover:text-primary transition-all scale-95 duration-150"
+                    <a data-header-link="dashboard"
+                        class="header-link text-on-surface-variant font-body-sm text-body-sm hover:text-primary transition-all"
                         href="?page=dashboard">Dashboard</a>
-                    <a class="text-on-surface-variant font-body-sm text-body-sm hover:text-primary transition-all"
+                    <a data-header-link="about"
+                        class="header-link text-on-surface-variant font-body-sm text-body-sm hover:text-primary transition-all"
                         href="?page=about">About us</a>
                 </nav>
                 <div class="flex items-center gap-stack-sm">

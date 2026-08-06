@@ -87,6 +87,11 @@ if ($reportType === 'sales') {
 
 <style>
 @media print {
+    @page {
+        size: A4 portrait;
+        margin: 10mm 8mm;
+    }
+
     /* Hide navigation, header, filter form, buttons, and pagination controls when printing */
     nav, 
     header, 
@@ -97,18 +102,10 @@ if ($reportType === 'sales') {
     }
 
     /* Reset background and layout for clean PDF printing */
-    body, main, section, div {
+    html, body, main, section, div {
         background: #ffffff !important;
         color: #000000 !important;
         box-shadow: none !important;
-    }
-
-    body {
-        font-size: 11pt !important;
-    }
-
-    /* Full width content without sidebar offset */
-    div.md\:ml-64, main, section {
         margin: 0 !important;
         padding: 0 !important;
         width: 100% !important;
@@ -117,58 +114,73 @@ if ($reportType === 'sales') {
         height: auto !important;
     }
 
-    .max-w-container-max {
-        max-width: 100% !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
+    body {
+        font-size: 10pt !important;
     }
 
     /* Print header styling */
     .print-report-header {
-        margin-bottom: 20px !important;
+        margin-bottom: 12px !important;
         border-bottom: 2px solid #00288e !important;
-        padding-bottom: 10px !important;
+        padding-bottom: 6px !important;
     }
 
     /* Summary cards layout in PDF */
     .bento-summary-grid {
         display: grid !important;
         grid-template-columns: repeat(4, 1fr) !important;
-        gap: 12px !important;
-        margin-bottom: 24px !important;
+        gap: 8px !important;
+        margin-bottom: 16px !important;
         page-break-inside: avoid !important;
     }
 
     .bento-summary-card {
         border: 1px solid #cbd5e1 !important;
-        padding: 12px !important;
-        border-radius: 8px !important;
+        padding: 8px 10px !important;
+        border-radius: 6px !important;
         background: #f8fafc !important;
+    }
+
+    .bento-summary-card h3 {
+        font-size: 13pt !important;
     }
 
     /* Detailed Report Table layout in PDF */
     .report-table-card {
         border: 1px solid #cbd5e1 !important;
-        border-radius: 8px !important;
+        border-radius: 6px !important;
+        overflow: visible !important;
+    }
+
+    .overflow-x-auto {
         overflow: visible !important;
     }
 
     table {
         width: 100% !important;
+        table-layout: fixed !important;
         border-collapse: collapse !important;
     }
 
     th, td {
         border: 1px solid #cbd5e1 !important;
-        padding: 8px 10px !important;
-        font-size: 9.5pt !important;
+        padding: 5px 6px !important;
+        font-size: 8pt !important;
         color: #000000 !important;
+        white-space: normal !important;
+        word-wrap: break-word !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+
+    .whitespace-nowrap {
+        white-space: normal !important;
     }
 
     th {
         background-color: #f1f5f9 !important;
         font-weight: bold !important;
+        font-size: 8pt !important;
     }
 
     tr {

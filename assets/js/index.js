@@ -33,13 +33,37 @@ function setActiveSidebar(moduleName) {
     link.classList.toggle("text-secondary", !isActive);
     if (isActive) {
       link.classList.remove("opacity-80");
+      // Auto expand parent dropdown if inside masterDataDropdown
+      const parentDropdown = link.closest(".dropdown-content");
+      if (parentDropdown) {
+        parentDropdown.classList.add("show");
+        const btn = parentDropdown.previousElementSibling;
+        if (btn && btn.querySelector('[data-icon="expand_more"]')) {
+          btn.querySelector('[data-icon="expand_more"]').classList.add("rotate-180");
+        }
+      }
     } else {
       link.classList.add("opacity-80");
     }
   });
 }
+
+function setActiveHeader(moduleName) {
+  document.querySelectorAll(".header-link").forEach((link) => {
+    const isActive = link.dataset.headerLink === moduleName;
+    if (isActive) {
+      link.classList.add("text-primary", "border-b-2", "border-primary", "pb-1", "font-bold", "scale-95", "duration-150");
+      link.classList.remove("text-on-surface-variant");
+    } else {
+      link.classList.remove("text-primary", "border-b-2", "border-primary", "pb-1", "font-bold", "scale-95", "duration-150");
+      link.classList.add("text-on-surface-variant");
+    }
+  });
+}
+
 document.addEventListener("DOMContentLoaded", function () {
   const urlParams = new URLSearchParams(window.location.search);
   const page = urlParams.get("page") || "dashboard";
   setActiveSidebar(page);
+  setActiveHeader(page);
 });
