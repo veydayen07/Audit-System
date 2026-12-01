@@ -281,7 +281,7 @@ while ($row = mysqli_fetch_assoc($result)) {
                                     </label>
                                     <input
                                         class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_qty_uom" placeholder="Qty UOM" type="text" name="input_qty_uom"
+                                        id="input_qty_uom" placeholder="Qty UOM" type="number" min="1" name="input_qty_uom"
                                         required />
                                 </div>
 
@@ -294,7 +294,7 @@ while ($row = mysqli_fetch_assoc($result)) {
                                     </label>
                                     <input
                                         class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_standard_cost" placeholder="Standard Cost" type="text"
+                                        id="input_standard_cost" placeholder="Standard Cost" type="number" step="0.01" min="0"
                                         name="input_standard_cost" required />
                                 </div>
 
@@ -307,7 +307,7 @@ while ($row = mysqli_fetch_assoc($result)) {
                                     </label>
                                     <input
                                         class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_current_cost" placeholder="Current Cost" type="text"
+                                        id="input_current_cost" placeholder="Current Cost" type="number" step="0.01" min="0"
                                         name="input_current_cost" required />
                                 </div>
 
@@ -320,7 +320,7 @@ while ($row = mysqli_fetch_assoc($result)) {
                                     </label>
                                     <input
                                         class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_price_list" placeholder="Price List" type="text"
+                                        id="input_price_list" placeholder="Price List" type="number" step="0.01" min="0"
                                         name="input_price_list" required />
                                 </div>
 
@@ -511,10 +511,10 @@ while ($row = mysqli_fetch_assoc($result)) {
                                     echo '<td class="align-text-top px-stack-lg py-4 min-w-50 max-w-52">' . htmlspecialchars($row['outlet_name']) . '</td>';
                                     echo "<td class='px-stack-lg py-4 text-on-surface-variant text-right flex justify-end gap-2.5'>";
                                     echo "<button type='button' class='edit-btn text-primary hover:text-primary/80 cursor-pointer'>";
-                                    echo "<span class='material-symbols-outlined !text-3xl'>edit</span>";
+                                    echo "<span class='material-symbols-outlined text-3xl!'>edit</span>";
                                     echo "</button>";
                                     echo "<button type='button' class='delete-btn text-error hover:text-error/80 cursor-pointer'>";
-                                    echo "<span class='material-symbols-outlined !text-3xl'>delete</span>";
+                                    echo "<span class='material-symbols-outlined text-3xl!'>delete</span>";
                                     echo "</button>";
                                     echo "</td>";
                                     echo '</tr>';
@@ -638,7 +638,7 @@ while ($row = mysqli_fetch_assoc($result)) {
 </main>
 
 <div id="editModal"
-    class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-[rgba(0,0,0,0.4)] backdrop-blur-[2px]">
+    class="fixed inset-0 z-100 hidden items-center justify-center p-4 bg-[rgba(0,0,0,0.4)] backdrop-blur-[2px]">
     <div
         class="w-full max-w-4xl overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-xl">
         <!-- Header -->
@@ -719,21 +719,21 @@ while ($row = mysqli_fetch_assoc($result)) {
                     <label for="edit_standard_cost"
                         class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider">Standard
                         Cost</label>
-                    <input id="edit_standard_cost" name="edit_standard_cost" type="text" required
+                    <input id="edit_standard_cost" name="edit_standard_cost" type="number" step="0.01" min="0" required
                         class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none" />
                 </div>
                 <div class="flex flex-col gap-1">
                     <label for="edit_current_cost"
                         class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider">Current
                         Cost</label>
-                    <input id="edit_current_cost" name="edit_current_cost" type="text" required
+                    <input id="edit_current_cost" name="edit_current_cost" type="number" step="0.01" min="0" required
                         class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none" />
                 </div>
                 <div class="flex flex-col gap-1">
                     <label for="edit_price_list"
                         class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider">Price
                         List</label>
-                    <input id="edit_price_list" name="edit_price_list" type="text" required
+                    <input id="edit_price_list" name="edit_price_list" type="number" step="0.01" min="0" required
                         class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none" />
                 </div>
                 <div class="flex flex-col gap-1">
@@ -779,7 +779,7 @@ while ($row = mysqli_fetch_assoc($result)) {
 </div>
 
 <!-- Delete Modal -->
-<div class="fixed inset-0 z-[100] hidden items-center justify-center p-margin-mobile modal-overlay backdrop-blur-[2px]"
+<div class="fixed inset-0 z-100 hidden items-center justify-center p-margin-mobile modal-overlay backdrop-blur-[2px]"
     id="deleteModal">
     <div
         class="bg-surface-container-lowest w-full max-w-sm rounded-xl shadow-xl overflow-hidden border border-outline-variant">

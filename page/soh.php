@@ -37,26 +37,44 @@ $allItems   = mysqli_fetch_all($getAllItem, MYSQLI_ASSOC);
 $allOutlets = mysqli_fetch_all($getAllOutlet, MYSQLI_ASSOC);
 
 if (isset($_POST['addSoh'])) {
-    $item_id   = getInput($conn, 'input_item_number');
-    $outlet_id = getInput($conn, 'input_outlet');
-    $qty       = getInput($conn, 'input_qty_soh');
+    $item_id   = (int) $_POST['input_item_number'];
+    $outlet_id = (int) $_POST['input_outlet'];
+    $qty       = (float) $_POST['input_qty_soh'];
+
+    $checkDup = dbQuery(
+        $conn,
+        "SELECT soh_id FROM soh WHERE item_id = $item_id AND outlet_id = $outlet_id LIMIT 1"
+    );
+    if ($dupRow = mysqli_fetch_assoc($checkDup)) {
+        header("Location: ?page=soh&status=duplicate&existing_id=" . (int)$dupRow['soh_id']);
+        exit();
+    }
 
     dbExecuteAndRedirect(
         $conn,
-        "INSERT INTO soh (item_id, outlet_id, qty) VALUES ('$item_id', '$outlet_id', '$qty')",
+        "INSERT INTO soh (item_id, outlet_id, qty, date_soh) VALUES ($item_id, $outlet_id, $qty, CURDATE())",
         'soh'
     );
 }
 
 if (isset($_POST['editSoh'])) {
-    $soh_id    = getInput($conn, 'edit_soh_id');
-    $item_id   = getInput($conn, 'edit_item_id');
-    $outlet_id = getInput($conn, 'edit_outlet_id');
-    $qty       = getInput($conn, 'edit_qty_soh');
+    $soh_id    = (int) $_POST['edit_soh_id'];
+    $item_id   = (int) $_POST['edit_item_id'];
+    $outlet_id = (int) $_POST['edit_outlet_id'];
+    $qty       = (float) $_POST['edit_qty_soh'];
+
+    $checkDup = dbQuery(
+        $conn,
+        "SELECT soh_id FROM soh WHERE item_id = $item_id AND outlet_id = $outlet_id AND soh_id != $soh_id LIMIT 1"
+    );
+    if ($dupRow = mysqli_fetch_assoc($checkDup)) {
+        header("Location: ?page=soh&status=duplicate&existing_id=" . (int)$dupRow['soh_id']);
+        exit();
+    }
 
     dbExecuteAndRedirect(
         $conn,
-        "UPDATE soh SET item_id='$item_id', outlet_id='$outlet_id', qty='$qty' WHERE soh_id='$soh_id'",
+        "UPDATE soh SET item_id=$item_id, outlet_id=$outlet_id, qty=$qty WHERE soh_id=$soh_id",
         'soh'
     );
 }
@@ -84,6 +102,25 @@ if (isset($_POST['deleteSoh'])) {
                     Manage Stock on Hand
                 </p>
             </div>
+
+            <!-- Status Notification -->
+            <?php if (isset($_GET['status']) && $_GET['status'] === 'success'): ?>
+            <div class="flex items-center gap-3 px-4 py-3 rounded-lg bg-green-50 border border-green-200 text-green-800 text-sm font-medium">
+                <span class="material-symbols-outlined text-green-600">check_circle</span>
+                Data Stock on Hand berhasil disimpan.
+            </div>
+            <?php elseif (isset($_GET['status']) && $_GET['status'] === 'duplicate'): ?>
+            <div class="flex items-center gap-3 px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-sm font-medium">
+                <span class="material-symbols-outlined text-amber-600">warning</span>
+                <span>
+                    Data Stock on Hand untuk kombinasi <strong>Item</strong> dan <strong>Outlet</strong> tersebut sudah terdaftar
+                    <?php if (!empty($_GET['existing_id'])): ?>
+                        (SOH ID #<?= htmlspecialchars($_GET['existing_id']) ?>)
+                    <?php endif; ?>.
+                    Silakan gunakan tombol <strong>Edit</strong> pada tabel di bawah untuk mengubah qty, atau pilih kombinasi Item &amp; Outlet lain.
+                </span>
+            </div>
+            <?php endif; ?>
 
             <!-- New SoH Registration Card -->
             <div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
@@ -162,7 +199,7 @@ if (isset($_POST['deleteSoh'])) {
                                     </label>
                                     <input
                                         class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_qty_soh" placeholder="Qty SoH" type="number" name="input_qty_soh"
+                                        id="input_qty_soh" placeholder="Qty SoH" type="number" step="0.01" min="0" name="input_qty_soh"
                                         required />
                                 </div>
 
@@ -267,11 +304,11 @@ if (isset($_POST['deleteSoh'])) {
                                     class="px-stack-lg py-4 text-on-surface-variant text-right flex justify-end gap-2.5">
                                     <button type="button"
                                         class="edit-btn text-primary hover:text-primary/80 cursor-pointer">
-                                        <span class="material-symbols-outlined !text-3xl">edit</span>
+                                        <span class="material-symbols-outlined text-3xl!">edit</span>
                                     </button>
                                     <button type="button"
                                         class="delete-btn text-error hover:text-error/80 cursor-pointer">
-                                        <span class="material-symbols-outlined !text-3xl">delete</span>
+                                        <span class="material-symbols-outlined text-3xl!">delete</span>
                                     </button>
                                 </td>
                             </tr>

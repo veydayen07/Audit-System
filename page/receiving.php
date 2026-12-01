@@ -87,12 +87,62 @@ if (isset($_POST['importReceiving'])) {
             try {
                 $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($fileTmpPath);
                 $worksheet   = $spreadsheet->getActiveSheet();
-                $rows        = $worksheet->toArray(null, true, true, true);
+                $rows        = readWorksheetRows($worksheet);
+
+                $colMap = buildColumnMap(
+                    $rows[1] ?? [],
+                    [
+                        'pop_receipt_number' => ['pop_receipt_number', 'pop_receipt_no', 'receipt_no'],
+                        'pop_type'           => ['pop_type'],
+                        'receipt_date'       => ['receipt_date'],
+                        'po_number'          => ['po_number', 'po_no'],
+                        'item_number'        => ['item_number', 'item_no'],
+                        'item_description'   => ['item_description', 'item_desc', 'description'],
+                        'qty_shipped'        => ['qty_shipped'],
+                        'qty_invoiced'       => ['qty_invoiced'],
+                        'u_of_m'             => ['u_of_m', 'uom'],
+                        'unit_cost'          => ['unit_cost'],
+                        'extended_cost'      => ['extended_cost'],
+                        'vendor_id'          => ['vendor_id'],
+                        'vendor_name'        => ['vendor_name'],
+                        'posting_status'     => ['posting_status'],
+                        'posted_user_id'     => ['posted_user_id', 'posted_user'],
+                        'item_class_code'    => ['item_class_code', 'item_class'],
+                        'clas_flag'          => ['clas_flag', 'class_flag'],
+                        'item_category'      => ['item_category'],
+                        'qty_uom'            => ['qty_uom'],
+                        'outlet'             => ['outlet'],
+                        'qty_return'         => ['qty_return'],
+                    ],
+                    [
+                        'pop_receipt_number' => 'A',
+                        'pop_type'           => 'B',
+                        'receipt_date'       => 'C',
+                        'po_number'          => 'D',
+                        'item_number'        => 'E',
+                        'item_description'   => 'F',
+                        'qty_shipped'        => 'G',
+                        'qty_invoiced'       => 'H',
+                        'u_of_m'             => 'I',
+                        'unit_cost'          => 'J',
+                        'extended_cost'      => 'K',
+                        'vendor_id'          => 'L',
+                        'vendor_name'        => 'M',
+                        'posting_status'     => 'N',
+                        'posted_user_id'     => 'O',
+                        'item_class_code'    => 'P',
+                        'clas_flag'          => 'Q',
+                        'item_category'      => 'R',
+                        'qty_uom'            => 'S',
+                        'outlet'             => 'T',
+                        'qty_return'         => 'U',
+                    ]
+                );
 
                 mysqli_begin_transaction($conn);
 
-                // Truncate table receiving to replace total data
-                dbQuery($conn, "TRUNCATE TABLE receiving");
+                // Replace all existing receiving data inside transaction
+                dbQuery($conn, "DELETE FROM receiving");
 
                 foreach ($rows as $rowIndex => $row) {
                     if ($rowIndex === 1) {
@@ -100,44 +150,29 @@ if (isset($_POST['importReceiving'])) {
                         continue;
                     }
 
-                    $pop_receipt_number = trim($row['A'] ?? '');
-                    $pop_type           = trim($row['B'] ?? '');
-                    
-                    $rawDate = trim($row['C'] ?? '');
-                    $receipt_date = date('Y-m-d');
-                    if (!empty($rawDate)) {
-                        if (is_numeric($rawDate)) {
-                            $excelTimestamp = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToTimestamp($rawDate);
-                            $receipt_date = date('Y-m-d', $excelTimestamp);
-                        } else {
-                            $timestamp = strtotime($rawDate);
-                            if ($timestamp !== false) {
-                                $receipt_date = date('Y-m-d', $timestamp);
-                            }
-                        }
-                    }
+                    $pop_receipt_number = trim((string)($row[$colMap['pop_receipt_number']] ?? ''));
+                    $pop_type           = trim((string)($row[$colMap['pop_type']] ?? ''));
+                    $receipt_date       = parseExcelDate($row[$colMap['receipt_date']] ?? '');
+                    $po_number          = trim((string)($row[$colMap['po_number']] ?? ''));
+                    $item_number        = trim((string)($row[$colMap['item_number']] ?? ''));
+                    $item_description   = trim((string)($row[$colMap['item_description']] ?? ''));
+                    $qty_shipped        = parseExcelFloat($row[$colMap['qty_shipped']] ?? null, 0.0);
+                    $qty_invoiced       = parseExcelFloat($row[$colMap['qty_invoiced']] ?? null, 0.0);
+                    $u_of_m             = trim((string)($row[$colMap['u_of_m']] ?? ''));
+                    $unit_cost          = parseExcelFloat($row[$colMap['unit_cost']] ?? null, 0.0);
+                    $parsedExtCost      = parseExcelFloat($row[$colMap['extended_cost']] ?? null, 0.0);
+                    $extended_cost      = $parsedExtCost > 0 ? $parsedExtCost : ($qty_invoiced * $unit_cost);
 
-                    $po_number          = trim($row['D'] ?? '');
-                    $item_number        = trim($row['E'] ?? '');
-                    $item_description   = trim($row['F'] ?? '');
-                    $qty_shipped        = floatval($row['G'] ?? 0);
-                    $qty_invoiced       = floatval($row['H'] ?? 0);
-                    $u_of_m             = trim($row['I'] ?? '');
-                    $unit_cost          = floatval($row['J'] ?? 0);
-                    $extended_cost      = isset($row['K']) && is_numeric($row['K']) && floatval($row['K']) > 0
-                                          ? floatval($row['K'])
-                                          : ($qty_invoiced * $unit_cost);
-
-                    $vendor_id          = trim($row['L'] ?? '');
-                    $vendor_name        = trim($row['M'] ?? '');
-                    $posting_status     = trim($row['N'] ?? '');
-                    $posted_user_id     = trim($row['O'] ?? '');
-                    $item_class_code    = trim($row['P'] ?? '');
-                    $clas_flag          = trim($row['Q'] ?? '');
-                    $item_category      = trim($row['R'] ?? '');
-                    $qty_uom            = floatval($row['S'] ?? 1);
-                    $outlet             = trim($row['T'] ?? '');
-                    $qty_return         = floatval($row['U'] ?? 0);
+                    $vendor_id          = trim((string)($row[$colMap['vendor_id']] ?? ''));
+                    $vendor_name        = trim((string)($row[$colMap['vendor_name']] ?? ''));
+                    $posting_status     = trim((string)($row[$colMap['posting_status']] ?? ''));
+                    $posted_user_id     = trim((string)($row[$colMap['posted_user_id']] ?? ''));
+                    $item_class_code    = trim((string)($row[$colMap['item_class_code']] ?? ''));
+                    $clas_flag          = trim((string)($row[$colMap['clas_flag']] ?? ''));
+                    $item_category      = trim((string)($row[$colMap['item_category']] ?? ''));
+                    $qty_uom            = parseExcelFloat($row[$colMap['qty_uom']] ?? null, 1.0);
+                    $outlet             = trim((string)($row[$colMap['outlet']] ?? ''));
+                    $qty_return         = parseExcelFloat($row[$colMap['qty_return']] ?? null, 0.0);
 
                     if (empty($pop_receipt_number) && empty($item_number)) {
                         continue;
@@ -665,7 +700,7 @@ if (isset($_POST['importReceiving'])) {
                                     <td class="px-stack-lg py-4 text-on-surface-variant text-right">
                                         <button type="button"
                                             class="delete-btn text-error hover:text-error/80 cursor-pointer">
-                                            <span class="material-symbols-outlined !text-3xl">delete</span>
+                                            <span class="material-symbols-outlined text-3xl!">delete</span>
                                         </button>
                                     </td>
                                 </tr>

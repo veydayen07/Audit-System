@@ -66,12 +66,34 @@ if (isset($_POST['importSales'])) {
             try {
                 $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($fileTmpPath);
                 $worksheet   = $spreadsheet->getActiveSheet();
-                $rows        = $worksheet->toArray(null, true, true, true);
+                $rows        = readWorksheetRows($worksheet);
+
+                $colMap = buildColumnMap(
+                    $rows[1] ?? [],
+                    [
+                        'no_invoice'       => ['no_invoice', 'invoice_no', 'invoice_number'],
+                        'item_number'      => ['item_number', 'item_no'],
+                        'item_description' => ['item_description', 'item_desc', 'description'],
+                        'quantity'         => ['quantity', 'qty'],
+                        'unit_price'       => ['unit_price'],
+                        'extended_price'   => ['extended_price'],
+                        'tanggal'          => ['tanggal', 'date'],
+                    ],
+                    [
+                        'no_invoice'       => 'A',
+                        'item_number'      => 'B',
+                        'item_description' => 'C',
+                        'quantity'         => 'D',
+                        'unit_price'       => 'E',
+                        'extended_price'   => 'F',
+                        'tanggal'          => 'G',
+                    ]
+                );
 
                 mysqli_begin_transaction($conn);
 
-                // Truncate table sales to replace total data
-                dbQuery($conn, "TRUNCATE TABLE sales");
+                // Replace all existing sales data inside transaction
+                dbQuery($conn, "DELETE FROM sales");
 
                 foreach ($rows as $rowIndex => $row) {
                     if ($rowIndex === 1) {
@@ -79,29 +101,14 @@ if (isset($_POST['importSales'])) {
                         continue;
                     }
 
-                    $no_invoice       = trim($row['A'] ?? '');
-                    $item_number      = trim($row['B'] ?? '');
-                    $item_description = trim($row['C'] ?? '');
-                    $quantity         = floatval($row['D'] ?? 0);
-                    $unit_price       = floatval($row['E'] ?? 0);
-                    $extended_price   = isset($row['F']) && is_numeric($row['F']) && floatval($row['F']) > 0
-                                        ? floatval($row['F'])
-                                        : ($quantity * $unit_price);
-
-                    $rawDate = trim($row['G'] ?? '');
-                    $tanggal = date('Y-m-d');
-
-                    if (!empty($rawDate)) {
-                        if (is_numeric($rawDate)) {
-                            $excelTimestamp = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToTimestamp($rawDate);
-                            $tanggal = date('Y-m-d', $excelTimestamp);
-                        } else {
-                            $timestamp = strtotime($rawDate);
-                            if ($timestamp !== false) {
-                                $tanggal = date('Y-m-d', $timestamp);
-                            }
-                        }
-                    }
+                    $no_invoice       = trim((string)($row[$colMap['no_invoice']] ?? ''));
+                    $item_number      = trim((string)($row[$colMap['item_number']] ?? ''));
+                    $item_description = trim((string)($row[$colMap['item_description']] ?? ''));
+                    $quantity         = (int)round(parseExcelFloat($row[$colMap['quantity']] ?? null, 0.0));
+                    $unit_price       = parseExcelFloat($row[$colMap['unit_price']] ?? null, 0.0);
+                    $parsedExtPrice   = parseExcelFloat($row[$colMap['extended_price']] ?? null, 0.0);
+                    $extended_price   = $parsedExtPrice > 0 ? $parsedExtPrice : ($quantity * $unit_price);
+                    $tanggal          = parseExcelDate($row[$colMap['tanggal']] ?? '');
 
                     if (empty($no_invoice) && empty($item_number)) {
                         continue;
@@ -206,7 +213,7 @@ if (isset($_POST['importSales'])) {
                                     </label>
                                     <input
                                         class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_quantity" placeholder="Enter quantity" type="number" name="quantity"
+                                        id="input_quantity" placeholder="Enter quantity" type="number" min="0" name="quantity"
                                         required />
                                 </div>
                                 <div class="flex flex-col gap-1">
@@ -217,7 +224,7 @@ if (isset($_POST['importSales'])) {
                                     </label>
                                     <input
                                         class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none"
-                                        id="input_unit_price" placeholder="Enter unit price" type="number" name="unit_price"
+                                        id="input_unit_price" placeholder="Enter unit price" type="number" step="0.01" min="0" name="unit_price"
                                         required />
                                 </div>
                                 <div class="flex flex-col gap-1">
@@ -225,7 +232,7 @@ if (isset($_POST['importSales'])) {
                                         class="px-2 font-label-caps text-label-caps text-on-surface-variant block uppercase tracking-wider">
                                         Extended Price
                                     </label>
-                                    <input id="extended_price" name="extended_price" type="number" disabled placeholder="Auto-fill extended price based on qty & unit price"
+                                    <input id="extended_price" name="extended_price" type="number" step="0.01" disabled placeholder="Auto-fill extended price based on qty & unit price"
                                         class="w-full h-11 border border-[#CBD5E1] rounded-lg px-stack-md focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-slate-400 outline-none cursor-not-allowed bg-surface-container-low text-on-surface-variant" />
                                 </div>
 
@@ -344,7 +351,7 @@ if (isset($_POST['importSales'])) {
                                     <td class="px-stack-lg py-4 text-on-surface-variant text-right flex justify-end gap-2.5">
                                         <button type="button"
                                             class="delete-btn text-error hover:text-error/80 cursor-pointer">
-                                            <span class="material-symbols-outlined !text-3xl">delete</span>
+                                            <span class="material-symbols-outlined text-3xl!">delete</span>
                                         </button>
                                     </td>
                                 </tr>
