@@ -1,5 +1,6 @@
 {
     "require": {
+        "ext-gd": "*",
         "phpoffice/phpspreadsheet": "^5.9",
         "mpdf/mpdf": "^8.3"
     }
